@@ -137,7 +137,7 @@ function effectHtml(lines) {
 }
 
 function drawCard() {
-  const side = document.getElementById("side"), c = char();
+  const side = document.getElementById("side");
   const r = state.recipe && findRecipe(state.recipe);
   if (!r) {
     side.innerHTML = '<p class="empty">Choose a recipe to see what it does, what goes into it, and the price.</p>';
@@ -158,9 +158,7 @@ function drawCard() {
     '<div class="head">' + icon(r.icon, "large") + "<div><h3>" + esc(r.name) + "</h3>" + (sub ? '<p class="sub">' + sub + "</p>" : "") + "</div></div>" +
     (fx ? '<div class="fx">' + fx + "</div>" : '<div class="fx"></div>') +
     (mats ? "<h4>Materials</h4><table class=\"mats\">" + mats + "</table>" : "") +
-    (r.price
-      ? '<p class="price"><b>' + esc(priceText(r.price)) + "</b><span>" + (r.matsIncluded ? "Materials included" : "Plus your materials") + "</span></p>"
-      : '<p class="price rule-text">' + esc(c.rule || "Ask the crafter for a price.") + "</p>") +
+    (r.price ? '<p class="price"><b>' + esc(priceText(r.price)) + "</b><span>" + (r.matsIncluded ? "Materials included" : "Plus your materials") + "</span></p>" : "") +
     (link ? '<p class="more"><a href="' + esc(link) + '" target="_blank" rel="noopener">View on Wowhead</a></p>' : "");
   side.scrollTop = 0;
   document.getElementById("back").onclick = closeSheet;
