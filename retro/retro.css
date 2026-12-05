@@ -35,7 +35,8 @@ h1 { margin: 2px 0 0; font: 600 clamp(56px, 10vw, 96px)/1 "Cormorant Garamond", 
 
 /* the shelves bar and search */
 .nav { margin: 26px 0 0; padding: 12px 0; text-align: center; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); line-height: 1.9; }
-.nav .sep { margin: 0 12px; color: #3a3a3a; }
+.nav a { white-space: nowrap; }
+.nav .sep { margin: 0 8px; color: #3a3a3a; }
 .trades { margin-bottom: 6px; }
 .trades button { background: none; border: 0; padding: 0; color: var(--muted); cursor: pointer; }
 .trades button[aria-pressed="true"] { color: var(--title); }
@@ -45,7 +46,7 @@ h1 { margin: 2px 0 0; font: 600 clamp(56px, 10vw, 96px)/1 "Cormorant Garamond", 
 .search input::placeholder { color: #5f5a52; }
 
 /* the list and the selected recipe */
-.cols { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 48px; align-items: start; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) clamp(270px, 36vw, 380px); gap: clamp(20px, 3.5vw, 48px); align-items: start; }
 h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line);
   font: 600 23px/1 "Cormorant SC", Georgia, serif; letter-spacing: .06em; color: var(--gold); scroll-margin-top: 16px; }
 h2 img { width: 18px; height: 18px; }
@@ -93,12 +94,27 @@ footer { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line);
 /* item quality, as in game, brightened a touch for black */
 .q0 { color: #9d9d9d; } .q1 { color: var(--text); } .q2 { color: #5ed65e; } .q3 { color: #5aa8ff; } .q4 { color: #c08cff; } .q5 { color: #ff9a3a; }
 
+/* half a screen: everything a little tighter, still side by side */
+@media (max-width: 1000px) {
+  .site { padding-top: 30px; }
+  .sigil { width: 104px; height: 104px; }
+  h1 { font-size: clamp(56px, 9vw, 84px); }
+  .nav .sep { margin: 0 4px; }
+  .side { padding: 20px 18px 16px; }
+  .side h3 { font-size: 27px; }
+  .side .head img { width: 48px; height: 48px; }
+}
+@media (max-width: 820px) {
+  .list td.lv { display: none; }
+  .list td.n { font-size: 16.5px; }
+  .list td { padding: 4px 6px; }
+}
+
 /* phones: one column; a recipe opens over the list */
-@media (max-width: 860px) {
+@media (max-width: 680px) {
   .site { padding: 28px 14px 30px; }
   .sigil { width: 96px; height: 96px; }
   .cols { grid-template-columns: minmax(0, 1fr); }
-  .list td.lv { display: none; }
   .side { position: fixed; inset: 0; z-index: 30; max-height: none; border: 0; padding: 18px 16px;
     transform: translateX(100%); visibility: hidden; transition: transform .2s ease, visibility .2s; overscroll-behavior: contain; }
   html.sheet .side { transform: none; visibility: visible; }

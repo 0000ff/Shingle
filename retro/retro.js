@@ -4,7 +4,7 @@
 const ICON = (name, size) => "https://wow.zamimg.com/images/wow/icons/" + (size || "medium") + "/" + name + ".jpg";
 const state = { shop: null, char: 0, prof: 0, recipe: null, query: "" };
 const site = document.getElementById("site");
-const phone = () => matchMedia("(max-width: 860px)").matches;
+const phone = () => matchMedia("(max-width: 680px)").matches;
 
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -97,8 +97,8 @@ function render() {
     "</header>" +
     '<nav class="nav">' +
       (c.professions.length > 1 ? '<div class="trades">' + c.professions.map((x, i) =>
-        '<button data-prof="' + i + '" aria-pressed="' + (x === p) + '">' + esc(x.name) + "</button>").join('<span class="sep">|</span>') + "</div>" : "") +
-      p.categories.map((cat, i) => '<a href="#" data-cat="' + i + '">' + esc(cat.name) + "</a>").join('<span class="sep">|</span>') +
+        '<button data-prof="' + i + '" aria-pressed="' + (x === p) + '">' + esc(x.name) + "</button>").join(' <span class="sep">|</span> ') + "</div>" : "") +
+      p.categories.map((cat, i) => '<a href="#" data-cat="' + i + '">' + esc(cat.name) + "</a>").join(' <span class="sep">|</span> ') +
     "</nav>" +
     '<div class="search"><input id="q" type="search" placeholder="Search the shelves&hellip;" aria-label="Search recipes" value="' + esc(state.query) + '"></div>' +
     '<div class="cols"><div id="list"></div><aside class="side" id="side"></aside></div>' +
