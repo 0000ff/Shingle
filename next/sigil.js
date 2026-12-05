@@ -153,6 +153,7 @@
     const frame = t => { ctx.clearRect(0, 0, s, s); draw(ctx, s, t); };
     addEventListener("resize", () => { ({ ctx, s } = fit(canvas)); });
     if (manual) return frame;
+    frame(0);                                   // never blank, even before the first animation frame
     const t0 = performance.now();
     const loop = now => { frame((now - t0) / 1000); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
