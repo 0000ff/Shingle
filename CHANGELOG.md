@@ -1,5 +1,11 @@
 # Changelog
 
+## Shop page update
+- New shop front: the name in gold leaf on dark glass inside a walnut frame, like an old apothecary's window,
+  with the trade painted above it and the guild below. Replaces the hanging sign.
+- The recipe list now scrolls with the page, all the way to the end; the recipe you picked stays in view
+  beside it, and the search box stays at the top. On phones the recipe opens full screen.
+
 ## 1.6.0
 - Shop page: a hand-drawn shop sign (wrought-iron bracket, chains, carved board with gold inlay, an alembic
   medallion with laurel, scrollwork, and two little bottles that sway); the guild shows as <Guild>.
