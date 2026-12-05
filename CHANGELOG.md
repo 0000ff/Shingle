@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.4
+- Shop page type: IM Fell English (Caslon's ancestor, cut in the 1670s) for the title, recipe names and
+  labels, with its small capitals for headings; EB Garamond for reading text. Proper curled apostrophes.
+
 ## 2.1.3
 - Fixed: your guild could vanish from the shop. WoW reports "no guild" while logging out, and the addon
   took that at its word. Now a guild is only cleared when you actually leave one.
