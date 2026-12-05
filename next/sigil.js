@@ -1,15 +1,16 @@
 // Shingle: the emblem at the top of the shop, drawn live by mathematics.
 // Seeds placed at the golden angle (2π/φ²) sit evenly apart, the way a sunflower packs them.
-// Over each breath the angle leans a hair away, so the seeds drift toward curling arms and
-// settle apart again; the heart is stirred like a potion, and light flows outward. Shingle.sigil(canvas) starts it; every frame comes
+// The whole head turns steadily while every seed flows outward: born at the heart, fading at the
+// rim. Seed j sits at index n = j + s (s grows with time) but keeps the angle j·φ-turn, so at every
+// instant it is still a perfect golden-angle head, only grown by a fraction of a seed. Shingle.sigil(canvas) starts it; every frame comes
 // from the time alone.
 (function () {
   "use strict";
   const PHI = (1 + Math.sqrt(5)) / 2;
   const TAU = Math.PI * 2;
   const GOLDEN = TAU / (PHI * PHI);        // ≈ 137.5077640°, the sunflower's angle
-  const LEAN = 0.0062;                     // how far each breath leans from golden toward arms
-  const BREATH = 18;                       // seconds per breath
+  const FLOW = 6;                          // seeds born per second
+  const TURN = 0.12;                       // radians per second, the whole head
   const N = 300;
 
   // colour from the heart outward: white-gold, gold, leaf green
@@ -63,21 +64,18 @@
     aura.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = aura; ctx.fillRect(0, 0, s, s);
 
-    // each breath starts at golden (seeds apart), leans toward arms, and comes back
-    // (squared, so it lingers with the seeds apart before each breath)
-    const b = 0.5 - 0.5 * Math.cos(t * TAU / BREATH);
-    const angle = GOLDEN + LEAN * b * b;
-    const spin = t * 0.12;
-    const stir = 0.55 * Math.sin(t * TAU / 11);          // the stirring: the heart swings ahead, then behind
-    for (let n = 1; n <= N; n++) {
+    const sft = t * FLOW;
+    for (let j = 0; j < N; j++) {
+      const n = (j + sft) % N;                            // where this seed has flowed to
       const f = n / N, r = Rs * Math.sqrt(f);
-      const a = n * angle + spin + stir * Math.pow(1 - Math.sqrt(f), 1.6);
+      const a = (n - sft) * GOLDEN + t * TURN;            // its angle never changes, but for the turn
       const x = c + r * Math.cos(a), y = c + r * Math.sin(a);
-      // light flowing outward: a pulse travels from the heart to the rim every few seconds
-      const phase = Math.sqrt(f) * 2.2 - t * 0.42;
-      const pulse = Math.pow(0.5 + 0.5 * Math.cos(TAU * (phase - Math.floor(phase))), 6);
+      // seeds in a golden head lie on 13 spiral arms (j mod 13, a Fibonacci number): lighting the arms
+      // makes them wheel round as the seeds flow out
+      const pulse = Math.pow(0.5 + 0.5 * Math.cos(TAU * (j % 13) / 13), 3);
+      const fade = Math.min(1, n / 4) * Math.min(1, (N - n) / (N * 0.18));   // born softly, fade at the rim
       const size = (1.5 + 3.4 * Math.pow(f, 0.55)) * k * (0.9 + 0.3 * pulse);
-      ctx.globalAlpha = Math.min(1, 0.3 + 0.6 * pulse);
+      ctx.globalAlpha = Math.min(1, 0.3 + 0.6 * pulse) * fade;
       ctx.drawImage(sprites[Math.round(f * (SPRITES - 1))], x - size, y - size, size * 2, size * 2);
     }
     // the bright heart

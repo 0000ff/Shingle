@@ -1,7 +1,7 @@
 // Shingle shop page: draws a crafter's shop (shingle.json from a GitHub gist).
 "use strict";
 
-// the sigil and gem live next to this script, whichever page loads it
+// the gem lives next to this script, whichever page loads it
 const BASE = new URL(".", document.currentScript.src).href;
 
 const ICON = (name, size) => "https://wow.zamimg.com/images/wow/icons/" + (size || "medium") + "/" + name + ".jpg";
@@ -93,7 +93,7 @@ function render() {
   document.title = title(c);
   site.innerHTML =
     "<header>" +
-      '<img class="sigil" src="' + BASE + 'sigil.gif" alt="">' +
+      '<canvas class="sigil" id="emblem" aria-hidden="true"></canvas>' +
       (split ? '<div class="owner">' + esc(split[1]) + "</div>" : "") +
       '<h1 aria-label="' + esc(title(c)) + '">' + esc(split ? split[2] : title(c)) + "</h1>" +
       (c.guild ? '<div class="guild">&lt;' + esc(c.guild) + "&gt;</div>" : "") +
@@ -113,6 +113,8 @@ function render() {
   drawList();
   drawCard();
   wire();
+  // the emblem, drawn live by sigil.js
+  if (window.Shingle && window.Shingle.sigil) window.Shingle.sigil(document.getElementById("emblem"));
 }
 
 function drawList() {

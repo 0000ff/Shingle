@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.2
+- The emblem at the top of the shop is drawn live by mathematics: a seed head at the golden angle,
+  turning steadily, its seeds flowing out from the heart forever. It replaces the spinning sigil.
+
 ## 2.1.1
 - New shop page design: black, a classical serif, gold links and headings, one spinning sigil at the top and a
   spinning gem by each shelf. Recipes without a price no longer repeat the house rule. It stays two columns

@@ -1,5 +1,5 @@
 /* Shingle shop page: black, a classical serif, gold for what you can act on,
-   one spinning sigil at the top and a spinning gem beside each shelf name. Nothing else. */
+   one emblem drawn live at the top and a spinning gem beside each shelf name. Nothing else. */
 
 :root {
   --text: #ece6d8;     /* reading text */
@@ -23,7 +23,7 @@ img { vertical-align: middle; }
 
 /* the head of the page */
 header { text-align: center; }
-.sigil { width: 132px; height: 132px; }
+.sigil { display: block; margin: 0 auto; width: 150px; height: 150px; }
 .owner { margin-top: 6px; font: 600 17px/1 "Cormorant SC", Georgia, serif; letter-spacing: .34em; text-indent: .34em; color: #a39778; }
 h1 { margin: 2px 0 0; font: 600 clamp(56px, 10vw, 96px)/1 "Cormorant Garamond", Georgia, serif; letter-spacing: .01em; color: var(--title); }
 .guild { margin-top: 6px; font: 600 15px "Cormorant SC", Georgia, serif; letter-spacing: .18em; color: var(--faint); }
