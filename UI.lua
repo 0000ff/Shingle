@@ -397,7 +397,7 @@ local function BuildSignPage(page)
   end
   Label("Cooldowns")
   sign.cdLines = {}
-  for i = 1, 6 do
+  for i = 1, 5 do
     local fs = Text(side, "GameFontHighlightSmall")
     fs:SetPoint("TOPLEFT", 12, y)
     fs:SetPoint("RIGHT", -10, 0)
@@ -407,6 +407,19 @@ local function BuildSignPage(page)
   end
   y = y - 8
 
+  Label("Shop")
+  sign.title = (function()
+    local fs = Text(side, "GameFontHighlightSmall", "Name")
+    fs:SetPoint("TOPLEFT", 12, y - 3)
+    local e = Edit(side, 120, 60, function(_, text)
+      local c = UI.Char(); if c then c.sign.title = ns.Trim(text); ns.Changed(c, "title") end
+    end)
+    e:SetPoint("TOPLEFT", 64, y)
+    e:SetPoint("RIGHT", -12, 0)
+    Tip(e, "Shop name", "The heading of your web shop, e.g. \"Shadow Cabinet's Apothecary\". Empty: your name and \"Apothecary\" (or \"Workshop\").")
+    y = y - 28
+    return e
+  end)()
   Label("House rules")
   local function RuleBox(label, maxLetters, get, set, tip)
     local fs = Text(side, "GameFontHighlightSmall", label)
@@ -551,8 +564,8 @@ function UI.RefreshSide()
   local now = time()
   for i, fs in ipairs(sign.cdLines) do
     local cd = cds[i]
-    if i == 6 and #cds > 6 then
-      fs:SetText(string.format("|cff999999+%d more|r", #cds - 5))
+    if i == 5 and #cds > 5 then
+      fs:SetText(string.format("|cff999999+%d more|r", #cds - 4))
     elseif cd then
       local left = (cd.t.ready or 0) - now
       fs:SetText((left > 0 and ("|cffff9933" .. ns.Left(left) .. "|r  ") or "|cff33ff33ready|r  ") .. ns.ShortCd(cd.name))
@@ -566,6 +579,7 @@ function UI.RefreshSide()
   SetEditText(sign.ruleG, c.sign.rule.guild)
   SetEditText(sign.ruleP, c.sign.rule.public)
   SetEditText(sign.note, c.sign.note)
+  SetEditText(sign.title, c.sign.title or "")
 end
 
 ------------------------------------------------------------------------------

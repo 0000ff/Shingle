@@ -60,6 +60,7 @@ type ShopCooldown struct {
 
 type ShopCharacter struct {
 	Name        string           `json:"name"`
+	Title       string           `json:"title"`
 	Class       string           `json:"class,omitempty"`
 	ClassFile   string           `json:"classFile,omitempty"`
 	Race        string           `json:"race,omitempty"`
@@ -123,7 +124,7 @@ func BuildShop(db *DB, chars []*Char, audience, linkBase string, icons *Icons) S
 	}
 
 	for _, c := range chars {
-		sc := ShopCharacter{Name: c.Key, Class: c.Class, ClassFile: c.ClassFile, Race: c.Race, Level: c.Level,
+		sc := ShopCharacter{Name: c.Key, Title: shopTitle(c), Class: c.Class, ClassFile: c.ClassFile, Race: c.Race, Level: c.Level,
 			Guild: c.Guild, Note: strings.TrimSpace(c.Note), Updated: c.Updated}
 		sc.Rule = strings.TrimSpace(c.RulePublic)
 		if audience == "guild" && strings.TrimSpace(c.RuleGuild) != "" {
@@ -218,4 +219,16 @@ func (s Shop) JSON() []byte {
 	enc.SetEscapeHTML(false)
 	_ = enc.Encode(s)
 	return []byte(b.String())
+}
+
+// shopTitle: the name the crafter gave the shop, or "<name>'s Apothecary"
+// for alchemists and "<name>'s Workshop" for everyone else.
+func shopTitle(c *Char) string {
+	if c.Title != "" {
+		return c.Title
+	}
+	if p := c.Profs["Alchemy"]; p != nil && !p.Hide {
+		return c.Key + "'s Apothecary"
+	}
+	return c.Key + "'s Workshop"
 }

@@ -51,6 +51,7 @@ local function Fill(c)
   c.sign = c.sign or {}
   if c.sign.show == nil then c.sign.show = true end
   c.sign.note = c.sign.note or ""
+  c.sign.title = c.sign.title or "" -- shop name; empty = "<name>'s Apothecary" / "Workshop"
   c.sign.rule = c.sign.rule or {}
   c.sign.rule.guild = c.sign.rule.guild or ""
   c.sign.rule.public = c.sign.rule.public or ""

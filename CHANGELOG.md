@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+- Shop page redesigned as an apothecary: the shop's name on a hanging sign, the house rule on a brass plaque,
+  cooldown pills, drawers for categories, and each recipe shown as an inked parchment label (ingredients list,
+  price or a wax-sealed house rule). Level, race and class are no longer shown.
+- New "Shop name" on the My sign page (empty: "<name>'s Apothecary", or "Workshop" without Alchemy).
+
 ## 1.4.2
 - Shop page: a proper game window (title bar and skill bar, Filter menu, folding categories, profession tabs),
   icons framed in their quality colour, item tooltips on hover, prices drawn as coins; no order message.

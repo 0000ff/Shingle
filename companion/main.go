@@ -19,7 +19,7 @@ import (
 	"time"
 )
 
-var Version = "1.4.2"
+var Version = "1.5.0"
 
 func logf(format string, a ...any) {
 	fmt.Printf("%s  %s\n", time.Now().Format("15:04:05"), fmt.Sprintf(format, a...))

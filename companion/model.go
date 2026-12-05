@@ -68,6 +68,7 @@ type Char struct {
 	Updated    int64
 	Show       bool
 	Note       string
+	Title      string // shop name, "" = default
 	RuleGuild  string
 	RulePublic string
 	Profs      map[string]*Prof
@@ -148,6 +149,7 @@ func charFrom(key string, m map[string]any, peer bool) *Char {
 			c.Show = v
 		}
 		c.Note = str(sign["note"])
+		c.Title = strings.TrimSpace(str(sign["title"]))
 		if rule := tbl(sign["rule"]); rule != nil {
 			c.RuleGuild, c.RulePublic = str(rule["guild"]), str(rule["public"])
 		}

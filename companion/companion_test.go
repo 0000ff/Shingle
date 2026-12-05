@@ -469,7 +469,7 @@ func TestBuildShop(t *testing.T) {
 		t.Fatalf("chars %d", len(shop.Characters))
 	}
 	c := shop.Characters[0]
-	if c.Rule != "Free with your mats unless specified" || c.ClassFile != "MAGE" {
+	if c.Rule != "Free with your mats unless specified" || c.ClassFile != "MAGE" || c.Title != "Shadow Cabinet's Apothecary" {
 		t.Errorf("char %+v", c)
 	}
 	if len(c.Professions) != 2 || c.Professions[0].Name != "Alchemy" || len(c.Professions[1].Categories) != 0 || len(c.Gathering) != 1 {
