@@ -1,14 +1,13 @@
-// Shingle companion: keeps your web shop and Discord sign up to date.
+// Shingle companion: keeps your Shingle web shop up to date.
 //
 // It reads what the Shingle addon saves (WTF/Account/*/SavedVariables/Shingle.lua)
-// and publishes it whenever WoW saves: when you log out, or press "Save for
-// Discord" in game. On Windows it sets itself up once, then runs with no window
-// and starts with Windows, so updating the shop takes nothing but playing.
+// and publishes it to a GitHub gist, which the shop page reads, whenever WoW
+// saves: when you log out, or click "Update shop now" in game. On Windows it
+// sets itself up once, then runs with no window and starts with Windows.
 package main
 
 import (
 	"bufio"
-	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
@@ -20,7 +19,7 @@ import (
 	"time"
 )
 
-var Version = "1.6.0"
+var Version = "2.0.0"
 
 var logOut io.Writer = os.Stdout
 
@@ -41,7 +40,7 @@ func fatal(format string, a ...any) {
 	os.Exit(1)
 }
 
-// On Windows a double-clicked console closes at once; keep errors readable.
+// On Windows a double-clicked console closes at once; keep messages readable.
 var noPause bool
 
 func pause() {
@@ -118,128 +117,33 @@ func askToken() (token, login string) {
 	}
 }
 
-// setup asks what to add: a Discord channel or the web shop.
-func setup(cfg *Config, forever string) {
+// setup asks for the GitHub token and where the shop page is.
+func setup(cfg *Config) {
 	fmt.Println()
-	fmt.Println("What would you like to add?")
-	fmt.Println("  1) A Discord channel   - a sign card (and recipes, if you like) kept up to date")
-	fmt.Println("  2) The web shop        - a page like your profession window, published through GitHub")
-	if a := ask("Choose 1 or 2 [1]: "); a == "2" {
-		setupWeb(cfg)
-		return
-	}
-	setupDiscord(cfg, forever)
-}
-
-func setupWeb(cfg *Config) {
-	fmt.Println()
-	fmt.Println("Set up the web shop")
-	fmt.Println("-------------------")
-	fmt.Println("Your shop data goes in a GitHub gist (an unlisted one: only people with the link find it).")
+	fmt.Println("Your shop's data goes in a GitHub gist (unlisted: only people with the link find it).")
 	fmt.Println("Make a token that can only write gists:")
 	fmt.Println("  github.com > Settings > Developer settings > Personal access tokens > Tokens (classic)")
 	fmt.Println("  > Generate new token (classic): tick only \"gist\", set no expiry or a long one, Generate.")
 	fmt.Println()
 	token, login := askToken()
 	if token == "" {
+		if cfg.Token == "" {
+			fatal("No token, so there's nowhere to publish the shop. Run me again when you have one.")
+		}
 		return
 	}
-	// a web shop already set up: just give it the new token (it keeps its link)
-	for i := range cfg.Targets {
-		if cfg.Targets[i].IsWeb() {
-			cfg.Targets[i].Token = token
-			if err := cfg.Save(); err != nil {
-				fatal("Couldn't save settings to %s: %v", cfg.path, err)
-			}
-			fmt.Println("Updated the web shop's token.")
-			return
-		}
-	}
+	cfg.Token = token
 	def := cfg.ShopBase
 	if def == "" {
 		def = "https://" + strings.ToLower(login) + ".github.io/Shingle/"
 	}
 	fmt.Println()
-	fmt.Println("Where is your shop page? If you put the Shingle repository on GitHub with Pages turned on")
+	fmt.Println("Where is your shop page? With the Shingle repository on GitHub and Pages turned on")
 	fmt.Println("(Settings > Pages > Deploy from a branch > main, /docs), it's:")
-	if a := ask("  " + def + "  [enter to accept, or paste another]: "); a != "" {
+	if a := ask("  " + def + "  [Enter to accept, or paste another]: "); a != "" {
 		def = a
 	}
 	cfg.ShopBase = def
-	t := Target{Type: "web", Name: "web shop", Audience: "guild", Token: token}
-	fmt.Println()
-	fmt.Println("The shop shows your guild prices and guild-only recipes (it's for your guildmates).")
-	cfg.Targets = append(cfg.Targets, t)
-	if err := cfg.Save(); err != nil {
-		fatal("Couldn't save settings to %s: %v", cfg.path, err)
-	}
-	fmt.Printf("\nSaved to %s\n", cfg.path)
-	fmt.Println("Your Discord sign will now link to the shop instead of listing recipes.")
-	fmt.Println("(To list them in Discord as well, set \"listing\": \"full\" on the Discord channel in that file.)")
-}
-
-func setupDiscord(cfg *Config, forever string) {
-	fmt.Println()
-	fmt.Println("Add a Discord channel")
-	fmt.Println("---------------------")
-	fmt.Println("In Discord: Server Settings > Integrations > Webhooks > New Webhook,")
-	fmt.Println("pick the channel for your sign, then Copy Webhook URL.")
-	fmt.Println("(You need the Manage Webhooks permission, or ask an officer for a URL.)")
-	fmt.Println()
-	var w *Webhook
-	var raw string
-	for {
-		raw = ask("Paste the webhook URL: ")
-		if raw == "" {
-			return
-		}
-		var err error
-		if w, err = NewWebhook(raw); err != nil {
-			fmt.Println("  " + err.Error())
-			continue
-		}
-		info, err := w.Info()
-		if err != nil {
-			fmt.Println("  " + err.Error())
-			continue
-		}
-		fmt.Printf("  Connected: webhook %q\n", info.Name)
-		break
-	}
-	fmt.Println()
-	fmt.Println("Who reads that channel?")
-	fmt.Println("  1) My guild    - shows guild prices and guild-only recipes")
-	fmt.Println("  2) Everyone    - shows public prices only")
-	t := Target{Webhook: raw, Audience: "guild"}
-	if a := ask("Choose 1 or 2 [1]: "); a == "2" {
-		t.Audience = "public"
-	}
-	t.Name = ask("A name for this channel, for the log (e.g. guild #crafting) [enter to skip]: ")
-	if t.Audience == "guild" {
-		if a := strings.ToLower(ask("Also post signs of guildmates who run Shingle (a guild crafting directory)? y/N: ")); a == "y" || a == "yes" {
-			t.GuildDirectory = true
-		}
-	}
-	if db, err := readDB(SavedFiles(forever)); err == nil && len(db.Chars) > 1 {
-		var names []string
-		for k, c := range db.Chars {
-			if c.HasSign() {
-				names = append(names, k)
-			}
-		}
-		if len(names) > 1 {
-			fmt.Printf("\nCharacters with a sign: %s\n", strings.Join(names, ", "))
-			if a := ask("Post all of them here? Y/n: "); strings.HasPrefix(strings.ToLower(a), "n") {
-				list := ask("Which ones (comma separated): ")
-				for _, n := range strings.Split(list, ",") {
-					if n = strings.TrimSpace(n); n != "" {
-						t.Characters = append(t.Characters, n)
-					}
-				}
-			}
-		}
-	}
-	cfg.Targets = append(cfg.Targets, t)
 	if err := cfg.Save(); err != nil {
 		fatal("Couldn't save settings to %s: %v", cfg.path, err)
 	}
@@ -250,17 +154,15 @@ func main() {
 	var (
 		configPath = flag.String("config", "", "settings file (default: next to the program, else your user config folder)")
 		wowPath    = flag.String("wow", "", "World of Warcraft folder (found automatically if not given)")
-		once       = flag.Bool("once", false, "update Discord once and exit")
-		preview    = flag.Bool("preview", false, "print what would be posted, without posting")
-		doSetup    = flag.Bool("setup", false, "add a Discord channel")
-		remove     = flag.Bool("remove", false, "delete every message this program posted")
+		once       = flag.Bool("once", false, "update the shop once and exit")
+		doSetup    = flag.Bool("setup", false, "give a new GitHub token, or change where the shop page is")
 		version    = flag.Bool("version", false, "print the version")
-		exportShop = flag.String("export-shop", "", "write the web shop's data (shingle.json) to this file and exit")
+		exportShop = flag.String("export-shop", "", "write the shop's data (shingle.json) to this file and exit")
 		stopFlag   = flag.Bool("stop", false, "stop the copy running in the background")
 		uninstall  = flag.Bool("uninstall", false, "stop the background copy and don't start with Windows any more")
 	)
 	flag.BoolVar(&background, "background", false, "run with no window (used when starting with Windows)")
-	flag.BoolVar(&noPause, "no-pause", false, "don't wait for Enter on errors (Windows)")
+	flag.BoolVar(&noPause, "no-pause", false, "don't wait for Enter before closing (Windows)")
 	flag.Parse()
 	if !background {
 		attachConsole()
@@ -309,7 +211,7 @@ func main() {
 	}
 
 	if !background {
-		fmt.Println("Shingle companion " + Version + " - your crafting shop, kept up to date")
+		fmt.Println("Shingle companion " + Version + " - your web shop, kept up to date")
 	}
 	path := *configPath
 	if path == "" {
@@ -322,7 +224,7 @@ func main() {
 	logPath := filepath.Join(filepath.Dir(path), "companion.log")
 	if background {
 		logPath, logOut = logTo(filepath.Dir(path))
-		if len(cfg.Targets) == 0 {
+		if cfg.Token == "" {
 			fatal("Not set up yet: start the Shingle companion by double-clicking it.")
 		}
 		go serveControl(ctl, logf)
@@ -346,27 +248,10 @@ func main() {
 		fmt.Println("WoW: Forever at " + forever)
 	}
 
-	// 1.4.0 set the web shop up with public prices; it's for guildmates, so it shows guild prices
-	if !cfg.WebGuild {
-		for i := range cfg.Targets {
-			if cfg.Targets[i].IsWeb() && cfg.Targets[i].Audience == "public" {
-				cfg.Targets[i].Audience = "guild"
-			}
-		}
-		cfg.WebGuild = true
-		_ = cfg.Save()
-	}
-
 	files := SavedFiles(forever)
-	if len(files) == 0 {
+	if len(files) == 0 && !background {
 		fmt.Println("\nNo Shingle data yet. Install the Shingle addon, log in, open your professions once,")
-		fmt.Println("then log out (or click \"Save for Discord\" in the Shingle window). I'll keep watching.")
-	} else {
-		for _, f := range files {
-			if !background {
-				fmt.Println("Reading account " + accountOf(f))
-			}
-		}
+		fmt.Println("then log out (or click \"Update shop now\" in the Shingle window). I'll keep watching.")
 	}
 
 	icons := LoadIcons(filepath.Join(filepath.Dir(cfg.path), "icons.json"), logf)
@@ -376,14 +261,7 @@ func main() {
 		if err != nil {
 			fatal("Couldn't read Shingle data: %v", err)
 		}
-		audience := "guild"
-		for _, t := range cfg.Targets {
-			if t.IsWeb() && t.Audience != "" {
-				audience = t.Audience
-			}
-		}
-		t := Target{Type: "web", Audience: audience}
-		data := BuildShop(db, SignsFor(db, t, time.Now().Unix()), audience, cfg.LinkBase, icons).JSON()
+		data := BuildShop(db, cfg.LinkBase, icons).JSON()
 		if err := os.WriteFile(*exportShop, data, 0o644); err != nil {
 			fatal("Couldn't write %s: %v", *exportShop, err)
 		}
@@ -392,123 +270,46 @@ func main() {
 		return
 	}
 
-	if *preview {
-		db, err := readDB(files)
-		if err != nil {
-			fatal("Couldn't read Shingle data: %v", err)
+	if *doSetup || cfg.Token == "" {
+		if cfg.Token == "" {
+			fmt.Println("\nFirst run: let's connect your web shop.")
 		}
-		targets := cfg.Targets
-		if len(targets) == 0 {
-			targets = []Target{{Audience: "guild", GuildDirectory: true}, {Audience: "public"}}
-		}
-		for _, t := range targets {
-			fmt.Printf("\n===== %s (%s prices) =====\n", targetLabel(t), t.Audience)
-			for _, c := range SignsFor(db, t, time.Now().Unix()) {
-				msgs := RenderMessages(c, db, RenderOpts{Audience: t.Audience, LinkBase: cfg.LinkBase, Trigger: db.Trigger, Now: time.Now().Unix(), Icons: icons})
-				for i, m := range msgs {
-					fmt.Printf("\n--- %s%s\n", c.Key, partLabel(i, len(msgs)))
-					enc := json.NewEncoder(os.Stdout)
-					enc.SetEscapeHTML(false)
-					enc.SetIndent("", "  ")
-					_ = enc.Encode(m)
-				}
-			}
-			icons.Save()
-		}
-		return
+		setup(cfg)
 	}
 
-	if *doSetup || len(cfg.Targets) == 0 {
-		if len(cfg.Targets) == 0 {
-			fmt.Println("\nFirst run: let's connect a Discord channel.")
-		}
-		setup(cfg, forever)
-		for len(cfg.Targets) > 0 && strings.HasPrefix(strings.ToLower(ask("\nAdd another channel? y/N: ")), "y") {
-			setup(cfg, forever)
-		}
-		if len(cfg.Targets) == 0 {
-			fatal("No channel set up, nothing to do.")
-		}
-	}
-
-	// existing setups: offer the web shop once (double-clicking can't pass --setup)
-	hasWeb := false
-	for _, t := range cfg.Targets {
-		hasWeb = hasWeb || t.IsWeb()
-	}
-	if !hasWeb && !cfg.WebOffered && !*once && !*remove && !background {
-		cfg.WebOffered = true
-		_ = cfg.Save()
-		fmt.Println("\nNew: a web shop, a page like your profession window that your Discord sign links to.")
-		if a := strings.ToLower(ask("Set it up now? (you need a GitHub account) y/N: ")); strings.HasPrefix(a, "y") {
-			setupWeb(cfg)
-		} else {
-			fmt.Println("OK. Run me with --setup any time to add it.")
-		}
-	}
-
-	statePath := filepath.Join(filepath.Dir(cfg.path), "state.json")
-	state := LoadState(statePath)
-	syncer := NewSyncer(cfg, state, icons, logf)
-
-	if *remove {
-		syncer.RemoveAll()
-		fmt.Println("Done.")
-		return
-	}
+	pub := NewPublisher(cfg, LoadState(filepath.Join(filepath.Dir(cfg.path), "state.json")), icons, logf)
 
 	var lastSig string
-	var wake int64
-	runOnce := func() bool {
+	runOnce := func() {
 		files = SavedFiles(forever)
 		sig := signature(files)
-		due := wake > 0 && time.Now().Unix() >= wake
-		if sig == lastSig && !due {
-			return true
+		if sig == lastSig {
+			return
 		}
-		if sig != lastSig {
-			time.Sleep(700 * time.Millisecond) // let WoW finish writing
-		}
+		time.Sleep(700 * time.Millisecond) // let WoW finish writing
 		db, err := readDB(files)
 		if err != nil {
 			logf("Couldn't read Shingle data yet (%v); trying again shortly.", err)
-			return false
+			return
 		}
 		lastSig = sig
-		wake = syncer.Sync(db)
-		if wake > 0 {
-			wake += 3
-		}
-		return true
+		pub.Publish(db)
 	}
 
 	runOnce()
-	// the web shop's token can't make gists: offer to fix it right here
-	if syncer.TokenProblem() && !background {
+	// GitHub refused the token: offer to fix it right here
+	if pub.TokenProblem() && !background {
 		fmt.Println()
 		fmt.Println(TokenHelp)
 		if tok, _ := askToken(); tok != "" {
-			for i := range cfg.Targets {
-				if cfg.Targets[i].IsWeb() {
-					cfg.Targets[i].Token = tok
-				}
-			}
+			pub.NewToken(tok)
 			_ = cfg.Save()
-			syncer.ResetWeb()
 			lastSig = ""
 			runOnce()
 		}
 	}
 	if u := cfg.ShopURL(); u != "" {
 		logf("Your shop: %s", u)
-	} else {
-		hasWeb := false
-		for _, t := range cfg.Targets {
-			hasWeb = hasWeb || t.IsWeb()
-		}
-		if !hasWeb {
-			logf("Tip: run me with --setup to add the web shop (a page like your profession window).")
-		}
 	}
 	if *once {
 		return
@@ -533,10 +334,10 @@ func main() {
 				fatal("Couldn't start in the background: %v", err)
 			}
 			fmt.Println()
-			fmt.Println("Done. Shingle is now running in the background and starts with Windows.")
-			fmt.Println("Your shop updates whenever WoW saves (when you log out, or click \"Save for Discord\").")
+			fmt.Println("Done. Shingle is running in the background and starts with Windows.")
+			fmt.Println("Your shop updates whenever WoW saves (when you log out, or click \"Update shop now\").")
 			fmt.Println("What it's doing is written to " + logPath)
-			fmt.Println("(Double-click it again any time to change settings; run it with --uninstall to stop it for good.)")
+			fmt.Println("(Double-click it again to change settings; run it with --uninstall to stop it for good.)")
 			pause()
 			return
 		}
@@ -546,7 +347,7 @@ func main() {
 		logf("Watching for WoW to save.")
 	} else {
 		fmt.Println()
-		logf("Watching for changes. Your shop updates when WoW saves (log out, or \"Save for Discord\").")
+		logf("Watching for changes. Your shop updates when WoW saves (log out, or \"Update shop now\").")
 		logf("Leave this window open (minimise it). Ctrl+C to stop.")
 	}
 

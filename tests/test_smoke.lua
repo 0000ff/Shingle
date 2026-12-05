@@ -63,7 +63,7 @@ C_TradeSkillUI = {
   GetRecipeSchematic = function(id) return { outputItemID = id + 1, reagentSlotSchematics = {
     { reagents = { { itemID = 8846 } }, quantityRequired = 30, required = true },
     { reagents = { { itemID = 13468 } }, quantityRequired = 1 } } } end,
-  GetRecipeCooldown = function(id) if id == 17187 then return 7200 end end,
+  GetRecipeCooldown = function(id) if id == 17187 then return 7200 end return 0 end,
   IsTradeSkillLinked = function() return false end, IsTradeSkillGuild = function() return false end,
   IsNPCCrafting = function() return false end, IsTradeSkillReady = function() return true end,
 }
@@ -100,85 +100,90 @@ assert(loadfile("Core.lua"))("Shingle", ns)
 ns.__onevent = rawget(LAST, "_s_OnEvent")
 CreateFrame = realCreate
 
+-- a 1.x save: two rules, two prices, cooldowns, guild signs
+ShingleDB = {
+  opts = { trigger = "!craft", pos = { "CENTER", "CENTER", 10, 20 } },
+  guild = { ["Someone Else"] = {} },
+  items = { [13510] = { n = "Flask of the Titans", q = 1, icon = 5, fx = { "Use: +1200 health" } } },
+  chars = { ["Shadow Cabinet"] = {
+    name = "Shadow Cabinet", level = 60, race = "Troll",
+    sign = { show = true, note = "hi", title = "", rule = { guild = "", public = "Free with your mats unless specified" }, ruleSet = true },
+    offers = { [17635] = { star = true, g = "15", p = "25", mats = "incl" }, [17187] = { star = true }, [2330] = { p = "1", gonly = true } },
+    cds = { [17187] = { n = "Transmute: Arcanite", ready = 1 } },
+    profs = { Alchemy = { skill = 290, icon = 3, recipes = { [17635] = { n = "Flask of the Titans", o = 1, grp = "tank" } } } },
+  } },
+}
 Fire("ADDON_LOADED", "Shingle")
+local me = ns.db.chars["Shadow Cabinet"]
+assert(ns.db.v == 2 and not ns.db.opts and not ns.db.guild and ns.db.pos[3] == 10, "db migrated")
+assert(not me.sign and not me.offers and not me.cds and not me.level, "old fields gone")
+assert(me.shop.rule == ns.DEFAULT_RULE and me.shop.note == "hi" and me.shop.show == true, "rule migrated to the new wording")
+assert(me.prices[17635].price == "15" and me.prices[17635].incl == true, "guild price kept, mats incl kept")
+assert(me.prices[2330].price == "1" and not me.prices[17187], "public price used when no guild price; ticks dropped")
+assert(not ns.db.items[13510].icon, "item icons dropped")
 Fire("PLAYER_LOGIN")
 RunTimers()
-local me = ns.db.chars["Shadow Cabinet"]
-assert(me, "character record")
+assert(me.guild == "Cabal" and me.classFile == "MAGE", "identity")
 assert(me.profs.Herbalism and me.profs.Cooking and me.profs.Alchemy.skill == 300, "professions from skill lines")
+GetSpellBaseCooldown = function(id) if id == 17635 then return 172800000, 0 end return 0, 1500 end
 Fire("TRADE_SKILL_SHOW")
 RunTimers()
-assert(me.profs.Alchemy.recipes[17635].item == 17636, "scan read recipes")
-assert(not me.profs.Alchemy.recipes[999], "unlearned skipped")
-assert(#me.profs.Alchemy.recipes[17635].rg == 2 and me.profs.Alchemy.recipes[17635].rg[1][2] == 30, "reagents read")
-assert(me.cds[17187] and me.cds[17187].ready == NOW + 7200, "scan read cooldown")
-Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 17187)
-RunTimers()
+local rs = me.profs.Alchemy.recipes
+assert(rs[17635].item == 17636, "scan read recipes")
+assert(not rs[999], "unlearned skipped")
+assert(#rs[17635].rg == 2 and rs[17635].rg[1][2] == 30, "reagents read")
+assert(rs[17635].cd == 172800, "cooldown length from the spell")
+assert(rs[17187].cd == true, "cooldown with no known length")
+assert(rs[2330].cd == nil, "no cooldown")
+assert(rs[17635].cat == "Flasks", "category")
 Fire("PLAYER_GUILD_UPDATE")
-RunTimers()
-
--- window, all tabs
-SlashCmdList.SHINGLE("")
-ns.UI.Refresh()
-SlashCmdList.SHINGLE("guild")
-SlashCmdList.SHINGLE("settings")
-ns.UI.Toggle("sign", "Alchemy")
-ns.UI.ShowCopy()
-ns.UI.FillCopy()
--- the recipe list initializer runs against rows, and the row buttons work
-ns.UI.Toggle("sign", "Alchemy")
-local list = ns.UI._sign.list
-local view, data = rawget(list, "_view"), rawget(list, "_dp")
-assert(data and #data == 3, "three learned alchemy recipes listed, got " .. tostring(data and #data))
-local row = Mock()
-for _, d in ipairs(data) do view.init(row, d) end
-view.init(row, data[1])
-row.list.GetChecked = function() return true end
-rawget(row.list, "_s_OnClick")(row.list)
-assert(me.offers[data[1].id] and me.offers[data[1].id].star, "post tick saves")
 Fire("ITEM_DATA_LOAD_RESULT", 17636, true)
 Fire("SPELL_DATA_LOAD_RESULT", 17635, true)
-rawget(row.mats, "_s_OnClick")(row.mats)
-assert(me.offers[data[1].id].mats == "own", "mats click cycles")
-row.g:SetText("12")
-rawget(row.g, "_s_OnEditFocusGained")(row.g)
-rawget(row.g, "_h_OnEditFocusGained")(row.g)
-row.g:SetText("14")
-rawget(row.g, "_s_OnEditFocusLost")(row.g)
-assert(me.offers[data[1].id].g == "14", "guild price saved")
+RunTimers()
+
+-- the window
+SlashCmdList.SHINGLE("")
+local w = ns.UI._w
+local data = rawget(w.list, "_dp")
+assert(data and #data == 4 and data[1].heading == "Flasks", "a heading and three recipes, got " .. tostring(data and #data))
+local view = rawget(w.list, "_view")
+local row = Mock()
+for _, d in ipairs(data) do view.init(row, d) end
+view.init(row, data[2])
+local id = data[2].id
+rawget(row.price, "_s_OnEditFocusGained")(row.price)
+rawget(row.price, "_h_OnEditFocusGained")(row.price)
+row.price:SetText(" 12 ")
+rawget(row.price, "_s_OnEditFocusLost")(row.price)
+assert(me.prices[id].price == "12", "price saved")
+row.incl.GetChecked = function() return true end
+rawget(row.incl, "_s_OnClick")(row.incl)
+assert(me.prices[id].incl == true, "mats included saved")
+rawget(row.price, "_s_OnEditFocusGained")(row.price)
+row.price:SetText("")
+rawget(row.price, "_s_OnEditFocusLost")(row.price)
+assert(me.prices[id] == nil, "clearing the price removes it")
+rawget(row, "_s_OnEnter")(row)
 view.reset(row)
-ns.UI.Toggle("guild")
-ns.UI._guild.search:SetText("flask")
-ns.UI.RefreshGuild()
-local gv, gd = rawget(ns.UI._guild.list, "_view"), rawget(ns.UI._guild.list, "_dp")
-assert(gd and #gd >= 1, "guild search finds own recipes")
-for _, d in ipairs(gd) do gv.init(Mock(), d) end
-ns.UI.guildKey = "Shadow Cabinet"
-ns.UI.RefreshGuildDetail()
-SlashCmdList.SHINGLE("post")
-SlashCmdList.SHINGLE("ask flask")
-SlashCmdList.SHINGLE("cd")
-SlashCmdList.SHINGLE("test")
-SlashCmdList.SHINGLE("scan")
+-- shop fields
+rawget(w.rule, "_s_OnEditFocusGained")(w.rule)
+w.rule:SetText("Tips welcome")
+rawget(w.rule, "_s_OnEditFocusLost")(w.rule)
+assert(me.shop.rule == "Tips welcome", "house rule saved")
+-- profession off, search
+w.profShow.GetChecked = function() return false end
+rawget(w.profShow, "_s_OnClick")(w.profShow)
+assert(me.profs.Alchemy.hide == true, "profession hidden")
+w.search:SetText("zzz")
+ns.UI.RefreshList()
+assert(#rawget(w.list, "_dp") == 0, "search filters")
+ns.UI.Toggle("Alchemy")
 SlashCmdList.SHINGLE("help")
-SlashCmdList.SHINGLE("save")
-assert(RELOADED, "save reloads")
--- tooltip line
-local tip = Mock()
-local added
-tip.AddLine = function(_, line) added = line end
-GameTooltip = tip
-TOOLTIP_HOOK(tip, { id = 17636 })
-assert(added and added:find("Shadow Cabinet"), "tooltip line")
--- chat card
-Fire("CHAT_MSG_WHISPER", "!craft flask", "Kael Dawn")
-assert(#ns.Chat.queue >= 1, "card queued")
-Fire("PLAYER_REGEN_DISABLED")
-Fire("PLAYER_REGEN_ENABLED")
+SlashCmdList.SHINGLE("update")
+assert(RELOADED, "update reloads")
 Fire("PLAYER_LOGOUT")
 
 for _, line in ipairs(printed) do
   if line:find("error") then realPrint("ADDON ERROR: " .. line); os.exit(1) end
 end
-realPrint("smoke test ok (" .. #printed .. " lines printed)")
-for _, l in ipairs(printed) do realPrint("  " .. l) end
+realPrint("smoke test ok")

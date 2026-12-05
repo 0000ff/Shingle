@@ -1,8 +1,8 @@
--- Shingle: details for recipes you list on Discord. Names, quality and icons
--- of their items and reagents, and the item's tooltip text (its effects).
--- Read from the game itself, so they're right for Forever's changed recipes.
+-- Shingle: what the shop page shows about each recipe: the names and quality
+-- of its item and reagents, and the item's tooltip text (what it does). Read
+-- from the game itself, so it's right for Forever's changed recipes.
 --
---   ShingleDB.items[itemID]   = { n = name, q = quality, icon = fileID, fx = { tooltip lines } }
+--   ShingleDB.items[itemID]   = { n = name, q = quality, fx = { tooltip lines } }
 --   ShingleDB.spells[spellID] = { fx = { description } }   (enchants and other recipes with no item)
 local ADDON, ns = ...
 ns = ns or _G.ShingleNS
@@ -107,7 +107,6 @@ function Items.Fill(itemID, wantFx)
   local it = ns.db.items[itemID] or {}
   it.n = name
   it.q = ns.Num(has(CI.GetItemQualityByID) and CI.GetItemQualityByID(itemID) or nil) or it.q
-  it.icon = ns.Num(has(CI.GetItemIconByID) and CI.GetItemIconByID(itemID) or nil) or it.icon
   ns.db.items[itemID] = it
   if wantFx then
     Items.busy = true -- reading a tooltip can fire load events for other items
@@ -150,15 +149,14 @@ function Items.FillSpell(spellID)
   return false
 end
 
--- Everything a listed recipe needs: its item (with effects) or spell text, and its reagents.
+-- Everything a recipe needs: its item (with effects) or spell text, and its reagents.
 function Items.EnsureRecipe(id, e)
   if not e then return end
   if e.item then Items.Fill(e.item, true) else Items.FillSpell(id) end
   for _, rg in ipairs(e.rg or {}) do Items.Fill(rg[1], false) end
 end
 
--- Every known recipe of the professions on the sign: the web shop lists them
--- all, like the profession window does.
+-- Every known recipe of the professions shown in the shop.
 function Items.EnsureChar(c)
   for _, p in pairs(c.profs or {}) do
     if not p.hide then

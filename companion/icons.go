@@ -1,6 +1,6 @@
 package main
 
-// In-game icons for Discord. Shingle knows items and spells by ID; Wowhead's
+// In-game icons for the shop page. Shingle knows items and spells by ID; Wowhead's
 // tooltip data gives each one's icon name, and Wowhead's image server has
 // every icon as a picture. Names are cached on disk, so each is looked up once.
 
@@ -16,8 +16,6 @@ import (
 	"sync"
 	"time"
 )
-
-const iconImageURL = "https://wow.zamimg.com/images/wow/icons/large/%s.jpg"
 
 var iconNameRe = regexp.MustCompile(`^[a-z0-9_\-]+$`)
 
@@ -123,14 +121,3 @@ func (ic *Icons) Name(kind string, id int) string {
 	ic.dirty = true
 	return name
 }
-
-// URL of an icon picture by name.
-func IconURL(name string) string {
-	if name == "" {
-		return ""
-	}
-	return fmt.Sprintf(iconImageURL, name)
-}
-
-func (ic *Icons) ItemURL(id int) string  { return IconURL(ic.Name("item", id)) }
-func (ic *Icons) SpellURL(id int) string { return IconURL(ic.Name("spell", id)) }

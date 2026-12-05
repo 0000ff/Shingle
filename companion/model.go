@@ -1,6 +1,8 @@
 package main
 
-// The data Shingle saves (ShingleDB), in Go shapes. Mirrors Data.lua.
+// What the Shingle addon saves (ShingleDB), in Go shapes. Mirrors Data.lua.
+// Saves from Shingle 1.x (sign/offers) are read too, until the addon has
+// converted them on the next login.
 
 import (
 	"regexp"
@@ -20,12 +22,12 @@ type Recipe struct {
 	Item     int
 	Diff     int // 0 orange, 1 yellow, 2 green, 3 grey
 	Cat      string
-	Group    string // heading worked out in game (Groups.lua)
-	CatOrder int    // where its category sits in the profession window (-1 unknown)
+	CatOrder int   // where its category sits in the profession window (-1 unknown)
+	Cooldown int64 // seconds; -1: has one, length unknown; 0: none
 	Reagents []Reagent
 }
 
-// Details the addon read from the game for listed recipes.
+// Details the addon read from the game: item name, quality and tooltip lines.
 type ItemInfo struct {
 	Name    string
 	Quality int // -1 unknown
@@ -37,58 +39,34 @@ type Prof struct {
 	Skill   int
 	Max     int
 	Hide    bool
-	Scanned int64
 	Recipes map[int]*Recipe // nil when the profession was never opened
 }
 
-type Cooldown struct {
-	ID    int
-	Name  string
-	Prof  string
-	Ready int64
-	Len   int64
-}
-
-type Offer struct {
-	Star  bool
-	Guild string
-	Pub   string
-	Mats  string // "", "own", "incl"
-	GOnly bool
-	Group string // heading chosen in game, overrides the automatic one
+type Price struct {
+	Text string // "15", "free", "2g + mats"
+	Incl bool   // materials included
 }
 
 type Char struct {
-	Key        string
-	Class      string
-	ClassFile  string
-	Race       string
-	Guild      string
-	Level      int
-	Updated    int64
-	Show       bool
-	Note       string
-	Title      string // shop name, "" = default
-	RuleGuild  string
-	RulePublic string
-	Profs      map[string]*Prof
-	Cds        map[int]*Cooldown
-	Offers     map[int]*Offer
-	Peer       bool  // a guildmate's sign, received in game
-	Seen       int64 // when that sign was last heard from
+	Key     string
+	Guild   string
+	Updated int64
+	Show    bool
+	Title   string // shop name, "" = default
+	Rule    string
+	Note    string
+	Profs   map[string]*Prof
+	Prices  map[int]Price
 }
 
 type DB struct {
-	Trigger  string
-	Headings string // "game" (profession window categories) or "role"
-	Chars    map[string]*Char
-	Guild    map[string]*Char
-	Items    map[int]*ItemInfo
-	Spells   map[int][]string // recipe spell -> description lines (enchants)
+	Chars  map[string]*Char
+	Items  map[int]*ItemInfo
+	Spells map[int][]string // recipe spell -> description (recipes that make no item)
 }
 
 func NewDB() *DB {
-	return &DB{Trigger: "!craft", Chars: map[string]*Char{}, Guild: map[string]*Char{}, Items: map[int]*ItemInfo{}, Spells: map[int][]string{}}
+	return &DB{Chars: map[string]*Char{}, Items: map[int]*ItemInfo{}, Spells: map[int][]string{}}
 }
 
 // list turns a Lua array table ({ [1] = a, [2] = b }) into a slice, in order.
@@ -137,29 +115,34 @@ func boolean(v any) bool {
 	return b
 }
 
-func charFrom(key string, m map[string]any, peer bool) *Char {
-	c := &Char{
-		Key: key, Class: str(m["class"]), ClassFile: str(m["classFile"]), Race: str(m["race"]),
-		Guild: str(m["guild"]), Level: int(num(m["level"])), Updated: int64(num(m["updated"])),
-		Show: true, Profs: map[string]*Prof{}, Cds: map[int]*Cooldown{}, Offers: map[int]*Offer{}, Peer: peer,
-		Seen: int64(num(m["seen"])),
-	}
-	if sign := tbl(m["sign"]); sign != nil {
+func charFrom(key string, m map[string]any) *Char {
+	c := &Char{Key: key, Guild: str(m["guild"]), Updated: int64(num(m["updated"])), Show: true,
+		Profs: map[string]*Prof{}, Prices: map[int]Price{}}
+	if shop := tbl(m["shop"]); shop != nil {
+		if v, ok := shop["show"].(bool); ok {
+			c.Show = v
+		}
+		c.Title, c.Rule, c.Note = str(shop["title"]), str(shop["rule"]), str(shop["note"])
+	} else if sign := tbl(m["sign"]); sign != nil { // 1.x
 		if v, ok := sign["show"].(bool); ok {
 			c.Show = v
 		}
-		c.Note = str(sign["note"])
-		c.Title = strings.TrimSpace(str(sign["title"]))
+		c.Title, c.Note = str(sign["title"]), str(sign["note"])
 		if rule := tbl(sign["rule"]); rule != nil {
-			c.RuleGuild, c.RulePublic = str(rule["guild"]), str(rule["public"])
+			c.Rule = strings.TrimSpace(str(rule["guild"]))
+			if c.Rule == "" {
+				c.Rule = str(rule["public"])
+			}
 		}
 	}
+	c.Title, c.Rule, c.Note = strings.TrimSpace(c.Title), strings.TrimSpace(c.Rule), strings.TrimSpace(c.Note)
+
 	for name, pv := range tbl(m["profs"]) {
 		pm := tbl(pv)
 		if pm == nil {
 			continue
 		}
-		p := &Prof{Name: name, Skill: int(num(pm["skill"])), Max: int(num(pm["max"])), Hide: boolean(pm["hide"]), Scanned: int64(num(pm["scanned"]))}
+		p := &Prof{Name: name, Skill: int(num(pm["skill"])), Max: int(num(pm["max"])), Hide: boolean(pm["hide"])}
 		if rs := tbl(pm["recipes"]); rs != nil {
 			p.Recipes = map[int]*Recipe{}
 			for idText, rv := range rs {
@@ -168,12 +151,20 @@ func charFrom(key string, m map[string]any, peer bool) *Char {
 				if err != nil || rm == nil {
 					continue
 				}
-				r := &Recipe{ID: id, Name: str(rm["n"]), Item: int(num(rm["item"])), Cat: str(rm["cat"]), Group: str(rm["grp"]), Diff: 1, CatOrder: -1}
+				r := &Recipe{ID: id, Name: str(rm["n"]), Item: int(num(rm["item"])), Cat: str(rm["cat"]), Diff: 1, CatOrder: -1}
 				if co, ok := rm["co"].(float64); ok {
 					r.CatOrder = int(co)
 				}
 				if d, ok := rm["d"].(float64); ok {
 					r.Diff = int(d)
+				}
+				switch cd := rm["cd"].(type) {
+				case float64:
+					r.Cooldown = int64(cd)
+				case bool:
+					if cd {
+						r.Cooldown = -1
+					}
 				}
 				for _, rg := range list(rm["rg"]) {
 					pair := list(rg)
@@ -186,21 +177,26 @@ func charFrom(key string, m map[string]any, peer bool) *Char {
 		}
 		c.Profs[name] = p
 	}
-	for idText, cv := range tbl(m["cds"]) {
+
+	for idText, pv := range tbl(m["prices"]) {
 		id, err := strconv.Atoi(idText)
-		cm := tbl(cv)
-		if err != nil || cm == nil {
-			continue
+		if pm := tbl(pv); err == nil && pm != nil && strings.TrimSpace(str(pm["price"])) != "" {
+			c.Prices[id] = Price{Text: strings.TrimSpace(str(pm["price"])), Incl: boolean(pm["incl"])}
 		}
-		c.Cds[id] = &Cooldown{ID: id, Name: str(cm["n"]), Prof: str(cm["prof"]), Ready: int64(num(cm["ready"])), Len: int64(num(cm["len"]))}
 	}
-	for idText, ov := range tbl(m["offers"]) {
+	for idText, ov := range tbl(m["offers"]) { // 1.x: the guild price, else the public one
 		id, err := strconv.Atoi(idText)
 		om := tbl(ov)
 		if err != nil || om == nil {
 			continue
 		}
-		c.Offers[id] = &Offer{Star: boolean(om["star"]), Guild: str(om["g"]), Pub: str(om["p"]), Mats: str(om["mats"]), GOnly: boolean(om["gonly"]), Group: str(om["grp"])}
+		text := strings.TrimSpace(str(om["g"]))
+		if text == "" {
+			text = strings.TrimSpace(str(om["p"]))
+		}
+		if _, set := c.Prices[id]; text != "" && !set {
+			c.Prices[id] = Price{Text: text, Incl: str(om["mats"]) == "incl"}
+		}
 	}
 	return c
 }
@@ -211,20 +207,9 @@ func LoadDB(vars map[string]any) *DB {
 	if root == nil {
 		return db
 	}
-	if opts := tbl(root["opts"]); opts != nil {
-		if str(opts["trigger"]) != "" {
-			db.Trigger = str(opts["trigger"])
-		}
-		db.Headings = str(opts["headings"])
-	}
 	for key, v := range tbl(root["chars"]) {
 		if m := tbl(v); m != nil {
-			db.Chars[key] = charFrom(key, m, false)
-		}
-	}
-	for key, v := range tbl(root["guild"]) {
-		if m := tbl(v); m != nil {
-			db.Guild[key] = charFrom(key, m, true)
+			db.Chars[key] = charFrom(key, m)
 		}
 	}
 	for idText, v := range tbl(root["items"]) {
@@ -248,16 +233,11 @@ func LoadDB(vars map[string]any) *DB {
 	return db
 }
 
-// Merge several accounts' files: newest copy of each character wins.
+// Merge several accounts' files: the newest copy of each character wins.
 func (db *DB) Merge(other *DB) {
 	for k, c := range other.Chars {
 		if old, ok := db.Chars[k]; !ok || c.Updated > old.Updated {
 			db.Chars[k] = c
-		}
-	}
-	for k, c := range other.Guild {
-		if old, ok := db.Guild[k]; !ok || c.Updated > old.Updated {
-			db.Guild[k] = c
 		}
 	}
 	for id, it := range other.Items {
@@ -268,18 +248,9 @@ func (db *DB) Merge(other *DB) {
 	for id, fx := range other.Spells {
 		db.Spells[id] = fx
 	}
-	if db.Trigger == "" || db.Trigger == "!craft" {
-		db.Trigger = other.Trigger
-	}
-	if db.Headings == "" {
-		db.Headings = other.Headings
-	}
 }
 
-//----------------------------------------------------------------------------
-// The same rules as Util.lua / Sign.lua
-//----------------------------------------------------------------------------
-
+// Professions with nothing to craft: never in the shop.
 var gathering = map[string]bool{"Mining": true, "Herbalism": true, "Skinning": true, "Fishing": true}
 
 var goldRe = regexp.MustCompile(`^(\d+\.?\d*)\s*[gG]?$`)
@@ -296,83 +267,25 @@ func FormatPrice(s string) string {
 	return s
 }
 
-func (o *Offer) Featured() bool {
-	return o != nil && (o.Star || strings.TrimSpace(o.Guild) != "" || strings.TrimSpace(o.Pub) != "")
-}
-
-// visible, price
-func (o *Offer) For(audience string) (bool, string) {
-	if o == nil {
-		return true, ""
-	}
-	if audience != "guild" && o.GOnly {
-		return false, ""
-	}
-	if audience == "guild" {
-		if p := FormatPrice(o.Guild); p != "" {
-			return true, p
-		}
-	}
-	return true, FormatPrice(o.Pub)
-}
-
-var matsText = map[string]string{"own": "your mats", "incl": "mats incl."}
-
-func (c *Char) ProfList() []string {
+// ShopProfs: the professions this character shows in the shop, highest skill first.
+func (c *Char) ShopProfs() []string {
 	var out []string
 	for name, p := range c.Profs {
-		if !p.Hide {
+		if !p.Hide && !gathering[name] && len(p.Recipes) > 0 {
 			out = append(out, name)
 		}
 	}
 	sort.Slice(out, func(i, j int) bool {
-		a, b := out[i], out[j]
-		if gathering[a] != gathering[b] {
-			return !gathering[a]
+		a, b := c.Profs[out[i]], c.Profs[out[j]]
+		if a.Skill != b.Skill {
+			return a.Skill > b.Skill
 		}
-		if c.Profs[a].Skill != c.Profs[b].Skill {
-			return c.Profs[a].Skill > c.Profs[b].Skill
-		}
-		return a < b
+		return out[i] < out[j]
 	})
 	return out
 }
 
-func (c *Char) RecipeList(prof, audience string) []*Recipe {
-	p := c.Profs[prof]
-	if p == nil {
-		return nil
-	}
-	var out []*Recipe
-	for _, r := range p.Recipes {
-		if ok, _ := c.Offers[r.ID].For(audience); ok && r.Name != "" {
-			out = append(out, r)
-		}
-	}
-	sort.Slice(out, func(i, j int) bool {
-		if out[i].Diff != out[j].Diff {
-			return out[i].Diff < out[j].Diff
-		}
-		return out[i].Name < out[j].Name
-	})
-	return out
-}
-
-func (c *Char) CooldownList() []*Cooldown {
-	var out []*Cooldown
-	for _, cd := range c.Cds {
-		if p := c.Profs[cd.Prof]; p != nil && p.Hide {
-			continue
-		}
-		if cd.Name == "" {
-			continue
-		}
-		out = append(out, cd)
-	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
-	return out
-}
-
-func (c *Char) HasSign() bool {
-	return c.Show && len(c.Profs) > 0
+// InShop: the character is listed and has something to show.
+func (c *Char) InShop() bool {
+	return c.Show && len(c.ShopProfs()) > 0
 }

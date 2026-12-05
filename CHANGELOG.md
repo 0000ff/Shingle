@@ -1,11 +1,18 @@
 # Changelog
 
-## Shop page update
-- New shop front: the name in gold leaf on dark glass inside a walnut frame, like an old apothecary's window,
-  with the trade painted above it and the guild below. Replaces the hanging sign.
-- The recipe list now scrolls with the page, all the way to the end; the recipe you picked stays in view
-  beside it, and the search box stays at the top. On phones the recipe opens full screen.
-- No more featured stars or "Featured only" filter, and recipes with no level requirement no longer say "Any level".
+## 2.0.0
+Shingle is now one thing: your crafting shop on the web.
+- The addon is one window: shop name, house rule, note, which professions to show, and a price for any
+  recipe. Recipes are listed under the game's own categories.
+- Removed: Discord posts and "Copy for Discord", whisper auto-replies (!craft), guild sign sharing, tooltip
+  lines, cooldown timers, role headings, featured ticks, public prices and guild-only marks.
+- One house rule and one price per recipe. Your 1.x settings are converted on the next login: the guild rule
+  and guild price are kept (or the public ones, where no guild one was set).
+- Recipes with a cooldown now say so on the shop page, under the recipe's name ("2 day cooldown").
+- Shop page: a gilded-glass shop front; the recipe list scrolls with the page while the recipe you picked
+  stays in view; no "Any level" line.
+- Companion: publishes only the web shop. It keeps your token and shop link from 1.x and forgets the
+  Discord channels. Messages it posted to Discord earlier are left as they are.
 
 ## 1.6.0
 - Shop page: a hand-drawn shop sign (wrought-iron bracket, chains, carved board with gold inlay, an alembic

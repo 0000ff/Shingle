@@ -1,14 +1,13 @@
 package main
 
 // The web shop's data: shingle.json, which the shop page (docs/index.html)
-// reads from a GitHub gist. It lists every known recipe of the professions on
-// the sign, by the profession window's categories, with what the page needs
-// to draw them: icons, levels, effects, materials, prices and cooldowns.
-// It's written for one audience: normally "guild" (guild prices, guild-only
-// recipes included), or "public" (those left out).
+// reads from a GitHub gist. Every recipe of the professions in the shop, by
+// the profession window's categories, with what the page needs to draw them:
+// icons, levels, effects, materials, cooldowns and prices.
 
 import (
 	"encoding/json"
+	"fmt"
 	"sort"
 	"strconv"
 	"strings"
@@ -20,21 +19,18 @@ type ShopReagent struct {
 }
 
 type ShopRecipe struct {
-	ID        int           `json:"id"`
-	Name      string        `json:"name"`
-	Item      int           `json:"item,omitempty"`
-	Icon      string        `json:"icon,omitempty"`
-	Quality   int           `json:"quality"`
-	Level     int           `json:"level,omitempty"`
-	Effect    []string      `json:"effect,omitempty"`
-	Short     string        `json:"short,omitempty"`
-	Reagents  []ShopReagent `json:"reagents,omitempty"`
-	Price     string        `json:"price,omitempty"`
-	MatsIncl  bool          `json:"matsIncluded,omitempty"`
-	Featured  bool          `json:"featured,omitempty"`
-	GuildOnly bool          `json:"guildOnly,omitempty"`
-	Ready     int64         `json:"cooldownReady,omitempty"`
-	Diff      int           `json:"difficulty"`
+	ID       int           `json:"id"`
+	Name     string        `json:"name"`
+	Item     int           `json:"item,omitempty"`
+	Icon     string        `json:"icon,omitempty"`
+	Quality  int           `json:"quality"`
+	Level    int           `json:"level,omitempty"`
+	Effect   []string      `json:"effect,omitempty"`
+	Short    string        `json:"short,omitempty"`
+	Reagents []ShopReagent `json:"reagents,omitempty"`
+	Cooldown int64         `json:"cooldown,omitempty"` // seconds; -1: has one, length unknown
+	Price    string        `json:"price,omitempty"`
+	MatsIncl bool          `json:"matsIncluded,omitempty"`
 }
 
 type ShopCategory struct {
@@ -51,27 +47,14 @@ type ShopProfession struct {
 	Categories []ShopCategory `json:"categories"`
 }
 
-type ShopCooldown struct {
-	ID    int    `json:"id"`
-	Name  string `json:"name"`
-	Prof  string `json:"profession"`
-	Ready int64  `json:"ready"`
-}
-
 type ShopCharacter struct {
 	Name        string           `json:"name"`
 	Title       string           `json:"title"`
-	Class       string           `json:"class,omitempty"`
-	ClassFile   string           `json:"classFile,omitempty"`
-	Race        string           `json:"race,omitempty"`
-	Level       int              `json:"level,omitempty"`
 	Guild       string           `json:"guild,omitempty"`
 	Rule        string           `json:"rule,omitempty"`
 	Note        string           `json:"note,omitempty"`
 	Updated     int64            `json:"updated"`
 	Professions []ShopProfession `json:"professions"`
-	Gathering   []ShopProfession `json:"gathering,omitempty"`
-	Cooldowns   []ShopCooldown   `json:"cooldowns,omitempty"`
 }
 
 type ShopItem struct {
@@ -83,8 +66,6 @@ type ShopItem struct {
 type Shop struct {
 	Format     int                 `json:"format"`
 	Generator  string              `json:"generator"`
-	Audience   string              `json:"audience"`
-	Trigger    string              `json:"trigger"`
 	LinkBase   string              `json:"linkBase,omitempty"`
 	Characters []ShopCharacter     `json:"characters"`
 	Items      map[string]ShopItem `json:"items"`
@@ -93,17 +74,24 @@ type Shop struct {
 var profIconName = map[string]string{
 	"Alchemy": "trade_alchemy", "Blacksmithing": "trade_blacksmithing", "Enchanting": "trade_engraving",
 	"Engineering": "trade_engineering", "Leatherworking": "inv_misc_armorkit_17", "Tailoring": "trade_tailoring",
-	"Cooking": "inv_misc_food_15", "First Aid": "spell_holy_sealofsacrifice", "Fishing": "trade_fishing",
-	"Mining": "trade_mining", "Herbalism": "spell_nature_naturetouchgrow", "Skinning": "inv_misc_pelt_wolf_01",
+	"Cooking": "inv_misc_food_15", "First Aid": "spell_holy_sealofsacrifice",
 }
 
-// BuildShop gathers the shop for the characters a target shows.
-func BuildShop(db *DB, chars []*Char, audience, linkBase string, icons *Icons) Shop {
-	shop := Shop{Format: 1, Generator: "Shingle companion " + Version, Audience: audience, Trigger: db.Trigger,
-		LinkBase: linkBase, Items: map[string]ShopItem{}}
-	if shop.Trigger == "" {
-		shop.Trigger = "!craft"
+// ShopChars: the characters in the shop, in order.
+func ShopChars(db *DB) []*Char {
+	var out []*Char
+	for _, c := range db.Chars {
+		if c.InShop() {
+			out = append(out, c)
+		}
 	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Key < out[j].Key })
+	return out
+}
+
+// BuildShop gathers everything the shop page shows.
+func BuildShop(db *DB, linkBase string, icons *Icons) Shop {
+	shop := Shop{Format: 2, Generator: "Shingle companion " + Version, LinkBase: linkBase, Items: map[string]ShopItem{}}
 	iconOf := func(kind string, id int) string {
 		if icons == nil {
 			return ""
@@ -115,30 +103,23 @@ func BuildShop(db *DB, chars []*Char, audience, linkBase string, icons *Icons) S
 		if _, ok := shop.Items[key]; ok || id <= 0 {
 			return
 		}
-		it := ShopItem{Name: reagentName(db, id), Quality: 1}
+		it := ShopItem{Name: itemName(db, id), Quality: 1, Icon: iconOf("item", id)}
 		if info := db.Items[id]; info != nil && info.Quality >= 0 {
 			it.Quality = info.Quality
 		}
-		it.Icon = iconOf("item", id)
 		shop.Items[key] = it
 	}
 
-	for _, c := range chars {
-		sc := ShopCharacter{Name: c.Key, Title: shopTitle(c), Class: c.Class, ClassFile: c.ClassFile, Race: c.Race, Level: c.Level,
-			Guild: c.Guild, Note: strings.TrimSpace(c.Note), Updated: c.Updated}
-		sc.Rule = strings.TrimSpace(c.RulePublic)
-		if audience == "guild" && strings.TrimSpace(c.RuleGuild) != "" {
-			sc.Rule = strings.TrimSpace(c.RuleGuild)
-		}
-		for _, prof := range c.ProfList() {
+	for _, c := range ShopChars(db) {
+		sc := ShopCharacter{Name: c.Key, Title: shopTitle(c), Guild: c.Guild, Rule: c.Rule, Note: c.Note, Updated: c.Updated}
+		for _, prof := range c.ShopProfs() {
 			p := c.Profs[prof]
 			sp := ShopProfession{Name: prof, Skill: p.Skill, Max: p.Max, Icon: profIconName[prof]}
-			if gathering[prof] {
-				sc.Gathering = append(sc.Gathering, sp)
-				continue
-			}
 			cats := map[string]*ShopCategory{}
-			for _, r := range c.RecipeList(prof, audience) {
+			for _, r := range p.Recipes {
+				if r.Name == "" {
+					continue
+				}
 				cat := r.Cat
 				if cat == "" {
 					cat = "Other"
@@ -153,7 +134,7 @@ func BuildShop(db *DB, chars []*Char, audience, linkBase string, icons *Icons) S
 					cats[cat] = sCat
 				}
 				var fx []string
-				sr := ShopRecipe{ID: r.ID, Name: r.Name, Item: r.Item, Quality: 1, Diff: r.Diff}
+				sr := ShopRecipe{ID: r.ID, Name: r.Name, Item: r.Item, Quality: 1, Cooldown: r.Cooldown}
 				if r.Item > 0 {
 					if it := db.Items[r.Item]; it != nil {
 						fx = it.Fx
@@ -175,15 +156,9 @@ func BuildShop(db *DB, chars []*Char, audience, linkBase string, icons *Icons) S
 					sr.Reagents = append(sr.Reagents, ShopReagent{Item: rg.Item, Qty: max(rg.Qty, 1)})
 					addItem(rg.Item)
 				}
-				offer := c.Offers[r.ID]
-				_, sr.Price = offer.For(audience)
-				if offer != nil {
-					sr.Featured = offer.Star
-					sr.GuildOnly = offer.GOnly && audience == "guild"
-					sr.MatsIncl = offer.Mats == "incl" && sr.Price != ""
-				}
-				if cd := c.Cds[r.ID]; cd != nil {
-					sr.Ready = cd.Ready
+				if pr, ok := c.Prices[r.ID]; ok {
+					sr.Price = FormatPrice(pr.Text)
+					sr.MatsIncl = pr.Incl && sr.Price != ""
 				}
 				sCat.Recipes = append(sCat.Recipes, sr)
 			}
@@ -204,9 +179,6 @@ func BuildShop(db *DB, chars []*Char, audience, linkBase string, icons *Icons) S
 				return sp.Categories[i].Name < sp.Categories[j].Name
 			})
 			sc.Professions = append(sc.Professions, sp)
-		}
-		for _, cd := range c.CooldownList() {
-			sc.Cooldowns = append(sc.Cooldowns, ShopCooldown{ID: cd.ID, Name: cd.Name, Prof: cd.Prof, Ready: cd.Ready})
 		}
 		shop.Characters = append(shop.Characters, sc)
 	}
@@ -231,4 +203,11 @@ func shopTitle(c *Char) string {
 		return c.Key + "'s Apothecary"
 	}
 	return c.Key + "'s Workshop"
+}
+
+func itemName(db *DB, item int) string {
+	if it := db.Items[item]; it != nil && it.Name != "" {
+		return it.Name
+	}
+	return fmt.Sprintf("item %d", item)
 }
