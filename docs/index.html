@@ -172,24 +172,12 @@ button { font: inherit; color: inherit; }
 .house { font: italic 19px/1.35 var(--serif); color: var(--parchment); max-width: 36ch; }
 .timer { font: 400 26px/1 var(--serif); color: var(--ember); }
 .timer.ready { color: var(--verdigris); }
-.order { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.btn {
-  padding: 9px 16px; border-radius: 6px; cursor: pointer; border: 1px solid #6f5226;
-  background: linear-gradient(180deg, #d9b673, #a98243); color: #2b1d0f; font-weight: 700;
-  box-shadow: inset 0 1px 0 rgba(255,240,200,.5), 0 2px 4px rgba(0,0,0,.35);
-}
-.btn:active { transform: translateY(1px); }
+.more { margin: 28px 0 0; font-size: 14px; }
 .hint { color: var(--muted); font-size: 14px; }
 .welcome { max-width: 52ch; padding-top: 30px; color: var(--muted); }
 .welcome h2 { font: 400 28px var(--serif); color: var(--parchment); margin: 0 0 10px; }
 
 .foot { margin-top: 16px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.toast {
-  position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
-  background: var(--panel-raised); border: 1px solid var(--brass-dark); padding: 10px 16px; border-radius: 6px;
-  box-shadow: 0 10px 30px rgba(0,0,0,.5); transition: opacity .2s, transform .2s;
-}
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 .status { max-width: 60ch; margin: 12vh auto; text-align: left; }
 .status h1 { font: 400 40px var(--serif); margin: 0 0 12px; }
@@ -217,7 +205,6 @@ button { font: inherit; color: inherit; }
 <div id="app" class="shop" aria-live="polite">
   <div class="status"><h1>Opening the shop…</h1></div>
 </div>
-<div class="toast" id="toast" role="status"></div>
 
 <script>
 "use strict";
@@ -257,13 +244,6 @@ function agoText(t) {
   if (s < 3600) return Math.round(s / 60) + " minutes ago";
   if (s < 86400 * 2) return Math.round(s / 3600) + " hours ago";
   return Math.round(s / 86400) + " days ago";
-}
-function toast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => t.classList.remove("show"), 2600);
 }
 function q(quality) { return "q" + (quality >= 0 && quality <= 5 ? quality : 1); }
 
@@ -437,7 +417,7 @@ function drawDetail() {
   if (!r) {
     const n = (p && p.categories || []).reduce((a, cat) => a + cat.recipes.length, 0);
     box.innerHTML = '<div class="welcome"><h2>' + esc(p ? p.name : "Recipes") + "</h2><p>" + n +
-      " recipes in this cabinet. Pick one to see what it does, the materials it takes and what it costs.</p></div>";
+      " recipes in this cabinet. Pick one to see what it does, the materials it takes and its price.</p></div>";
     return;
   }
   const effects = (r.effect || []).map(l => {
@@ -462,7 +442,6 @@ function drawDetail() {
     ? '<div><div class="timer' + (r.cooldownReady <= now() ? " ready" : "") + '" data-ready="' + Number(r.cooldownReady) + '">' + esc(untilText(r.cooldownReady)) +
       '</div><div class="hint" style="margin-top:6px">This recipe has a cooldown</div></div>' : "";
   const link = linkBase() ? linkBase() + (r.item ? "item=" + Number(r.item) : "spell=" + Number(r.id)) : null;
-  const trigger = state.shop.trigger || "!craft";
   box.innerHTML =
     '<button class="back" id="back">‹ All recipes</button>' +
     '<div class="head"><img alt="" src="' + ICON(r.icon, "large") + '"><div><h2 class="' + q(r.quality) + '">' + esc(r.name) + "</h2>" +
@@ -470,15 +449,8 @@ function drawDetail() {
     (effects ? '<div class="effects">' + effects + "</div>" : "") +
     (mats ? '<div class="section"><h3>Materials</h3><ul class="mats">' + mats + "</ul></div>" : "") +
     '<div class="section"><h3>Price</h3><div class="terms">' + priceHtml + timer + "</div></div>" +
-    '<div class="order"><button class="btn" id="copyOrder">Copy order message</button>' +
-      '<span class="hint">Whisper it to ' + esc(c.name) + " in game: " + esc(trigger) + " " + esc(r.name) + "</span>" +
-      (link ? '<a class="hint" href="' + esc(link) + '" target="_blank" rel="noopener">View on Wowhead</a>' : "") + "</div>";
+    (link ? '<p class="more"><a href="' + esc(link) + '" target="_blank" rel="noopener">View on Wowhead</a></p>' : "");
   document.getElementById("back").onclick = () => { document.getElementById("window").classList.remove("open"); };
-  document.getElementById("copyOrder").onclick = async () => {
-    const text = trigger + " " + r.name;
-    try { await navigator.clipboard.writeText(text); toast("Copied: whisper it to " + c.name + " in game"); }
-    catch { toast(text); }
-  };
 }
 
 function select(id, openSheet) {
