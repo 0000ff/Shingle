@@ -47,6 +47,8 @@ function matches(r) {
   return s.split(/\s+/).every(w => hay.includes(w));
 }
 function title(c) { return c.title || c.name + "'s Apothecary"; }
+// a proper apostrophe for display: Cabinet’s, not Cabinet's
+function curly(s) { return String(s).replace(/(\w)'(\w)/g, "$1\u2019$2"); }
 
 async function load() {
   const params = new URLSearchParams(location.search);
@@ -94,8 +96,8 @@ function render() {
   site.innerHTML =
     "<header>" +
       '<canvas class="sigil" id="emblem" aria-hidden="true"></canvas>' +
-      (split ? '<div class="owner">' + esc(split[1]) + "</div>" : "") +
-      '<h1 aria-label="' + esc(title(c)) + '">' + esc(split ? split[2] : title(c)) + "</h1>" +
+      (split ? '<div class="owner">' + esc(curly(split[1])) + "</div>" : "") +
+      '<h1 aria-label="' + esc(curly(title(c))) + '">' + esc(curly(split ? split[2] : title(c))) + "</h1>" +
       (c.guild ? '<div class="guild">&lt;' + esc(c.guild) + "&gt;</div>" : "") +
       (c.rule ? '<p class="rule">' + esc(c.rule) + "</p>" : "") +
       (c.note ? '<p class="note">' + esc(c.note) + "</p>" : "") +
@@ -128,7 +130,7 @@ function drawList() {
           '<td class="i">' + icon(r.icon) + "</td>" +
           '<td class="n"><span class="q' + q(r.quality) + '">' + esc(r.name) + "</span>" +
             (r.cooldown ? '<span class="cd">&middot; ' + esc(cooldownText(r.cooldown)) + "</span>" : "") + "</td>" +
-          '<td class="lv">' + (r.level ? "Lv " + Number(r.level) : "") + "</td>" +
+          '<td class="lv">' + (r.level ? '<span class="sc">lv</span> ' + Number(r.level) : "") + "</td>" +
           '<td class="pr">' + (r.price ? esc(priceText(r.price)) : "") + "</td></tr>").join("") + "</table>";
   }).join("");
   document.getElementById("list").innerHTML = html || '<p class="none">Nothing on the shelves matches &ldquo;' + esc(state.query) + "&rdquo;.</p>";
