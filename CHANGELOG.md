@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1
+- A shop can have its own short address, such as `…/Shingle/apothecary/`, with a title and description that
+  show when the link is posted in Discord. The shop page's style and script moved to `docs/shop.css` and
+  `docs/shop.js` so such pages share them.
+
 ## 2.0.0
 Shingle is now one thing: your crafting shop on the web.
 - The addon is one window: shop name, house rule, note, which professions to show, and a price for any

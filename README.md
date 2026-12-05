@@ -40,6 +40,8 @@ The page works like your profession window: your professions as tabs, the game's
 
 The page lives on GitHub Pages and reads your data from an unlisted GitHub gist. Only people with the link find it, but anyone with the link can see your prices, so share it with your guild rather than in trade chat. To link to one recipe, copy the address after clicking it, for example `…?shop=<code>#Alchemy/17635`.
 
+**A shorter link.** Give your shop a page of its own: copy `apothecary/index.html` to a folder named for your shop (for example `my-shop/index.html`), and put your gist's code and your shop's name and description in it. Its address is then `https://<your-name>.github.io/Shingle/my-shop/`, and recipe links work there too (`…/my-shop/#Alchemy/17635`). The title and description show when the link is posted in Discord.
+
 ## Why a companion?
 
 Addons can't reach the internet or write files of their own; WoW only lets them save data when you log out or reload. The companion is the small piece that reads that save and publishes it. It only talks to GitHub with the token you give it, and to Wowhead to look up icon names.
