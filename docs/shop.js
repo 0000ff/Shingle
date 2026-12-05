@@ -116,6 +116,11 @@ async function load() {
     state.shop = data;
     if (first) restoreFromHash();
     render();
+    // a link to one recipe: on a phone, open its label straight away
+    if (first && state.recipe && findRecipe(state.recipe) && matchMedia("(max-width: 760px)").matches) {
+      document.getElementById("cabinet").classList.add("open");
+      document.documentElement.classList.add("sheet");
+    }
   } catch (err) {
     if (!state.shop) showStatus("The shop didn't load", "Couldn't reach the shop's data (" + esc(err.message) + "). Check your connection and reload the page.");
   }
