@@ -5,15 +5,19 @@
 const ICON = (name, size) => "https://wow.zamimg.com/images/wow/icons/" + (size || "medium") + "/" + name + ".jpg";
 const state = { shop: null, char: 0, prof: 0, recipe: null, query: "" };
 const site = document.getElementById("site");
+// reduced motion stops the sparkles and the ticker; the spinning GIFs are the look, so they
+// keep spinning unless you stop them (the switch in the footer, remembered on this device)
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const gif = name => still ? name + ".png" : name + ".gif"; // a still frame when motion is reduced
+let frozen = false;
+try { frozen = localStorage.getItem("shingle-still") === "1"; } catch (e) { /* storage blocked */ }
+const gif = name => frozen ? name + ".png" : name + ".gif";
 
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 function safeIcon(name) { return /^[a-z0-9_-]+$/.test(name || "") ? name : "inv_misc_questionmark"; }
-function img(name, cls, size) {
-  return '<img class="ico ' + (cls || "") + '" src="' + ICON(safeIcon(name), size) + '" alt="" loading="lazy">';
+function img(name, cls, size, eager) {
+  return '<img class="ico ' + (cls || "") + '" src="' + ICON(safeIcon(name), size) + '" alt=""' + (eager ? "" : ' loading="lazy"') + ">";
 }
 function q(n) { return n >= 0 && n <= 5 ? n : 1; }
 function agoText(t) {
@@ -122,7 +126,8 @@ function render() {
 
     '<tr><td><div class="foot bevel">' +
       '<div class="badges">' + badges(c) + "</div>" +
-      "Restocked " + esc(agoText(c.updated)) + ' &middot; made with <a href="https://github.com/0000ff/Shingle">Shingle</a> &middot; <a href="#top">back to top</a>' +
+      "Restocked " + esc(agoText(c.updated)) + ' &middot; made with <a href="https://github.com/0000ff/Shingle">Shingle</a> &middot; <a href="#" id="freeze">' +
+      (frozen ? "Start the spinning" : "Stop the spinning") + '</a> &middot; <a href="#top">back to top</a>' +
     "</div></td></tr>";
 
   if (still) { const t = document.getElementById("ticker"); if (t && t.stop) t.stop(); }
@@ -205,7 +210,7 @@ function drawCard() {
   const mats = (r.reagents || []).map(x => {
     const it = item(x.item);
     const name = '<span class="q' + q(it.quality) + '">' + esc(it.name) + "</span>";
-    return "<tr><td>" + img(it.icon, "s") + " " + (lb ? '<a href="' + esc(lb + "item=" + Number(x.item)) + '" target="_blank" rel="noopener">' + name + "</a>" : name) +
+    return "<tr><td>" + img(it.icon, "s", "", true) + " " + (lb ? '<a href="' + esc(lb + "item=" + Number(x.item)) + '" target="_blank" rel="noopener">' + name + "</a>" : name) +
       '</td><td class="n">&times; ' + Number(x.qty) + "</td></tr>";
   }).join("");
   const link = lb ? lb + (r.item ? "item=" + Number(r.item) : "spell=" + Number(r.id)) : "";
@@ -213,7 +218,7 @@ function drawCard() {
     '<p class="bar"><img src="' + gif("gem") + '" alt="">Selected recipe</p>' +
     '<div class="in card">' +
       '<button class="btn back" id="back">&laquo; Back to the shelves</button>' +
-      '<div class="head">' + img(r.icon, "l", "large") + "<div>" +
+      '<div class="head">' + img(r.icon, "l", "large", true) + "<div>" +
         '<h2 class="q' + q(r.quality) + '">' + esc(r.name) + "</h2>" +
         (r.level || r.cooldown ? '<p class="sub">' + [r.level ? "Requires level " + Number(r.level) : "",
           r.cooldown ? '<span class="cd"><img src="' + gif("gem") + '" alt="">' + esc(cooldownText(r.cooldown)) + "</span>" : ""].filter(Boolean).join(" &nbsp;&middot;&nbsp; ") + "</p>" : "") +
@@ -263,6 +268,12 @@ function wire() {
   if (who) who.onchange = () => { state.char = Number(who.value); state.prof = 0; state.recipe = null; render(); };
   const back = document.getElementById("back");
   if (back) back.onclick = closeSheet;
+  document.getElementById("freeze").onclick = e => {
+    e.preventDefault();
+    frozen = !frozen;
+    try { localStorage.setItem("shingle-still", frozen ? "1" : "0"); } catch (err) { /* storage blocked */ }
+    render();
+  };
   document.getElementById("play").onclick = Music.play;
   document.getElementById("stop").onclick = Music.stop;
 }
