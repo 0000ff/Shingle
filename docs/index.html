@@ -168,7 +168,6 @@ button { font: inherit; color: inherit; }
 .row:hover { background: linear-gradient(90deg, rgba(243,217,153,.10), rgba(243,217,153,.02)); }
 .row[aria-current="true"] { background: linear-gradient(90deg, rgba(243,217,153,.24), rgba(243,217,153,.05)); box-shadow: inset 2px 0 0 var(--gold-hi); }
 .row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.row .star { color: var(--gold-hi); margin-left: 5px; font-size: 13px; }
 .row .lock { margin-left: 4px; font-size: 11px; opacity: .8; }
 .row .side { display: flex; gap: 6px; align-items: center; font-size: 13px; }
 .icon { display: block; border-radius: 4px; background: #000 center/cover; box-shadow: 0 0 0 1px #000, 0 0 0 2px var(--qf, #5a4434); flex: none; }
@@ -209,7 +208,7 @@ button { font: inherit; color: inherit; }
 .lhead h3 { margin: 0; font: 400 30px/1.1 var(--serif); }
 .p0 { color: var(--p0); } .p1 { color: var(--p1); } .p2 { color: var(--p2); } .p3 { color: var(--p3); } .p4 { color: var(--p4); } .p5 { color: var(--p5); }
 .lhead .sub { margin-top: 4px; color: var(--ink-soft); font: italic 16px var(--serif); }
-.lhead .sub .tag { font-style: normal; margin-left: 10px; color: #8a6420; }
+.lhead .sub .tag { font-style: normal; color: #8a6420; }
 .rule-ink { height: 10px; margin: 18px 0 14px; background: radial-gradient(circle, rgba(58,42,28,.55) 1.5px, transparent 2px) center/10px 10px repeat-x; }
 .effect p { margin: 0 0 6px; font: 17px/1.45 var(--serif); }
 .effect .use { color: #1f5e4c; }
@@ -309,7 +308,7 @@ html.sheet { overflow: hidden; }
 const ICON = (name, size) => "https://wow.zamimg.com/images/wow/icons/" + (size || "large") + "/" +
   (/^[a-z0-9_-]+$/i.test(name || "") ? name.toLowerCase() : "inv_misc_questionmark") + ".jpg";
 
-const state = { shop: null, text: "", char: 0, prof: 0, recipe: null, query: "", featuredOnly: false, pricedOnly: false, closed: {} };
+const state = { shop: null, text: "", char: 0, prof: 0, recipe: null, query: "", pricedOnly: false, closed: {} };
 const app = document.getElementById("app");
 const tip = document.getElementById("tip");
 
@@ -444,7 +443,6 @@ function item(id) { return (state.shop.items || {})[id] || { name: "Item " + id,
 function allRecipes(p) { return (p && p.categories || []).flatMap(cat => cat.recipes); }
 function findRecipe(id) { return allRecipes(currentProf()).find(r => r.id === id) || null; }
 function matches(r) {
-  if (state.featuredOnly && !r.featured) return false;
   if (state.pricedOnly && !r.price) return false;
   const words = state.query.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return true;
@@ -495,9 +493,8 @@ function render() {
         '<section class="list" aria-label="Recipes">' +
           '<div class="tools"><label class="visually-hidden" for="search">Search recipes</label>' +
             '<input id="search" class="search" type="search" placeholder="Search recipes, effects or materials" value="' + esc(state.query) + '" autocomplete="off">' +
-            '<div class="filter"><button id="filterBtn" aria-haspopup="true" aria-expanded="false"' + (state.featuredOnly || state.pricedOnly ? ' class="on"' : "") + '>Filter</button>' +
+            '<div class="filter"><button id="filterBtn" aria-haspopup="true" aria-expanded="false"' + (state.pricedOnly ? ' class="on"' : "") + '>Filter</button>' +
               '<div class="menu" id="filterMenu" hidden>' +
-                '<label><input type="checkbox" id="fFeatured"' + (state.featuredOnly ? " checked" : "") + "> Featured only</label>" +
                 '<label><input type="checkbox" id="fPriced"' + (state.pricedOnly ? " checked" : "") + "> With a price</label>" +
               "</div></div></div>" +
           '<div class="recipes" id="recipes"></div>' +
@@ -539,7 +536,7 @@ function rowHtml(r) {
   if (r.price) side += '<span class="chip price">' + (coins(r.price) || esc(r.price)) + "</span>";
   return '<li><button class="row" data-id="' + Number(r.id) + '" aria-current="' + (r.id === state.recipe) + '">' +
     icon(r.icon, "s", r.quality, ' data-tip="r:' + Number(r.id) + '"') +
-    '<span class="nm q' + qn(r.quality) + '">' + esc(r.name) + (r.featured ? '<span class="star" title="Featured">★</span>' : "") +
+    '<span class="nm q' + qn(r.quality) + '">' + esc(r.name) +
     (r.guildOnly ? '<span class="lock" title="Guild only">🔒</span>' : "") + "</span>" +
     '<span class="side">' + side + "</span></button></li>";
 }
@@ -581,8 +578,8 @@ function drawDetail() {
     '<article class="parch"><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>' +
       '<div class="lhead">' + icon(r.icon, "l", r.quality, ' data-tip="r:' + Number(r.id) + '"') +
         '<div><h3 class="p' + qn(r.quality) + '">' + esc(r.name) + "</h3>" +
-        '<div class="sub">' + (r.level ? "For level " + Number(r.level) + " and up" : "Any level") +
-        (r.featured ? '<span class="tag">★ Featured</span>' : "") + (r.guildOnly ? '<span class="tag">🔒 Guild only</span>' : "") + "</div></div></div>" +
+        (r.level || r.guildOnly ? '<div class="sub">' + [r.level ? "For level " + Number(r.level) + " and up" : "",
+          r.guildOnly ? '<span class="tag">🔒 Guild only</span>' : ""].filter(Boolean).join(" &nbsp; ") + "</div>" : "") + "</div></div>" +
       '<div class="rule-ink" aria-hidden="true"></div>' +
       (effects ? '<div class="effect">' + effects + "</div>" : "") +
       (mats ? '<div class="lsec"><h4>Ingredients</h4><ul class="ingredients">' + mats + "</ul></div>" : "") +
@@ -622,8 +619,7 @@ function wire() {
   btn.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; btn.setAttribute("aria-expanded", String(!menu.hidden)); };
   menu.onclick = e => e.stopPropagation();
   document.onclick = () => { if (!menu.hidden) { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); } };
-  const sync = () => { btn.classList.toggle("on", state.featuredOnly || state.pricedOnly); drawList(); };
-  document.getElementById("fFeatured").onchange = e => { state.featuredOnly = e.target.checked; sync(); };
+  const sync = () => { btn.classList.toggle("on", state.pricedOnly); drawList(); };
   document.getElementById("fPriced").onchange = e => { state.pricedOnly = e.target.checked; sync(); };
   const list = document.getElementById("recipes");
   list.onclick = e => {

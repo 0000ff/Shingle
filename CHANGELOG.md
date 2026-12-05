@@ -5,6 +5,7 @@
   with the trade painted above it and the guild below. Replaces the hanging sign.
 - The recipe list now scrolls with the page, all the way to the end; the recipe you picked stays in view
   beside it, and the search box stays at the top. On phones the recipe opens full screen.
+- No more featured stars or "Featured only" filter, and recipes with no level requirement no longer say "Any level".
 
 ## 1.6.0
 - Shop page: a hand-drawn shop sign (wrought-iron bracket, chains, carved board with gold inlay, an alembic
