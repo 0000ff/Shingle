@@ -25,6 +25,7 @@ function H.PLAYER_LOGIN()
   ns.Me()
   ns.UpdateIdentity()
   ns.UpdateProfessions()
+  ns.HookChat()
   -- fill in anything the shop page is still missing (effects, reagent names)
   C_Timer.After(6, ns.Items.EnsureAll)
 end
@@ -65,6 +66,7 @@ SlashCmdList.SHINGLE = function(msg)
     ReloadUI()
   else
     ns.Print("/shingle opens your shop window. /shingle update saves now, so the companion updates your web shop (this reloads your UI).")
+    ns.Print("In any chat box, type !r and shift-click one of your recipes: it becomes a rundown of its materials, ready to send with Enter.")
   end
 end
 

@@ -5,7 +5,7 @@
 --
 --   chars[name] = {
 --     name, class, classFile, guild, updated,
---     shop   = { show, title, rule, note },
+--     shop   = { show, title, rule, note, link },             -- link: your shop page, for !r replies
 --     profs  = { [profession] = { skill, max, hide, scanned,
 --                  recipes = { [recipeID] = { n, icon, d, cat, co, item, cd, rg = { {itemID, qty}, ... } } } } },
 --              cd: the recipe's cooldown in seconds (true: it has one, length unknown)
@@ -34,6 +34,7 @@ local function Fill(c)
   if s.show == nil then s.show = true end
   s.title = s.title or ""
   s.note = s.note or ""
+  s.link = s.link or ""
   s.rule = s.rule or ns.DEFAULT_RULE
 end
 

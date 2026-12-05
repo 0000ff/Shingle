@@ -17,9 +17,18 @@ Built for **World of Warcraft: Forever**.
 - **Note**: anything else, e.g. *"Online most evenings."* Optional.
 - **Show in the shop**: untick to leave a profession out. Gathering professions never appear.
 - **Price**: free text. A plain number is gold (`15` shows as 15g), and words like `free`, `tip` or `2g + mats` work too. Leave it empty and your house rule applies. Tick **Mats incl.** when the price includes the materials.
+- **Shop link**: your shop's address, added to `!r` replies (below). Optional.
 - **Update shop now**: reloads your UI so WoW saves, and the companion publishes straight away instead of waiting until you log out.
 
 If you have more than one character with Shingle, each can be in the shop. Untick **List this character** on any you'd rather leave out.
+
+## Answering "what does it take?"
+
+Type `!r` in any chat box (a whisper, guild chat, anywhere) and shift-click one of your recipes or the item it makes. The box turns into a rundown, which you can read and then send with Enter:
+
+> [Flask of the Titans]: 30 Gromsblood, 10 Stonescale Oil, 1 Black Lotus (15g, mats included) 0000ff.github.io/Shingle/apothecary/#Alchemy/17635
+
+It lists the materials, your price if you've set one, any cooldown, and a link straight to the recipe in your shop if you've filled in **Shop link**. You always send it yourself: Forever doesn't let addons send chat on their own.
 
 ## Setting up the web shop
 

@@ -6,7 +6,7 @@ ns = ns or _G.ShingleNS
 local UI = {}
 ns.UI = UI
 
-local W, H = 600, 620
+local W, H = 600, 648
 local ROW = 24
 local BRASS = { 0.85, 0.64, 0.25 }
 local DIFF = {
@@ -265,28 +265,29 @@ local function Build()
   w.title = Field("Shop name", 60, "title", "The heading of your web shop. Leave it empty for your name and \"Apothecary\" (or \"Workshop\").")
   w.rule = Field("House rule", 160, "rule", "Shown under the shop's name and on any recipe without a price.")
   w.note = Field("Note", 120, "note", "Anything else, e.g. \"Online most evenings, mail me mats any time\". Optional.")
+  w.link = Field("Shop link", 100, "link", "Your shop's address. Added to !r replies: type !r in chat and shift-click a recipe to send its materials.")
 
   -- professions
   w.profBar = CreateFrame("Frame", nil, frame)
-  w.profBar:SetPoint("TOPLEFT", 14, -150)
+  w.profBar:SetPoint("TOPLEFT", 14, -178)
   w.profBar:SetSize(W - 220, 24)
   w.profTabs = {}
   w.profShow = Check(frame, "Show in the shop", function(v)
     local c = ns.Me(); local p = c and CurrentProf(c)
     if p then p.hide = (not v) or nil; ns.Changed(c) end
   end)
-  w.profShow:SetPoint("TOPRIGHT", -150, -150)
+  w.profShow:SetPoint("TOPRIGHT", -150, -178)
 
   w.search = CreateFrame("EditBox", nil, frame, "SearchBoxTemplate")
   w.search:SetSize(200, 20)
-  w.search:SetPoint("TOPLEFT", 20, -182)
+  w.search:SetPoint("TOPLEFT", 20, -210)
   w.search:HookScript("OnTextChanged", function() UI.RefreshList() end)
   w.count = Text(frame, "GameFontDisableSmall")
   w.count:SetPoint("LEFT", w.search, "RIGHT", 14, 0)
 
   -- the recipe list
   local inset = CreateFrame("Frame", nil, frame, "BackdropTemplate")
-  inset:SetPoint("TOPLEFT", 10, -226)
+  inset:SetPoint("TOPLEFT", 10, -254)
   inset:SetPoint("BOTTOMRIGHT", -10, 52)
   Backdrop(inset, { 0, 0, 0, 0.35 }, { 0.4, 0.32, 0.18 })
   local list = CreateFrame("Frame", nil, inset, "WowScrollBoxList")
@@ -339,8 +340,9 @@ function UI.RefreshHints()
     title = (c.name or "") .. ((c.profs.Alchemy and not c.profs.Alchemy.hide) and "'s Apothecary" or "'s Workshop"),
     rule = "None",
     note = "Optional",
+    link = "e.g. 0000ff.github.io/Shingle/apothecary/",
   }
-  for key, e in pairs({ title = w.title, rule = w.rule, note = w.note }) do
+  for key, e in pairs({ title = w.title, rule = w.rule, note = w.note, link = w.link }) do
     e.hint:SetText(hints[key])
     e.hint:SetShown(not e:HasFocus() and ns.Trim(e:GetText()) == "")
   end
@@ -444,6 +446,7 @@ function UI.Refresh()
   SetEditText(w.title, c.shop.title)
   SetEditText(w.rule, c.shop.rule)
   SetEditText(w.note, c.shop.note)
+  SetEditText(w.link, c.shop.link)
   UI.RefreshHints()
   UI.RefreshTabs(c)
   UI.RefreshList()

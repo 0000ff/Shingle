@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0
+- `!r` replies: type `!r` in any chat box and shift-click one of your recipes, and it becomes a rundown of the
+  materials, your price, any cooldown and a link to the recipe in your shop, ready to send with Enter.
+- New **Shop link** box in the window, used by those replies.
+
 ## 2.0.1
 - A shop can have its own short address, such as `…/Shingle/apothecary/`, with a title and description that
   show when the link is posted in Discord. The shop page's style and script moved to `docs/shop.css` and
