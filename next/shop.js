@@ -93,7 +93,7 @@ function render() {
   document.title = title(c);
   site.innerHTML =
     "<header>" +
-      '<img class="sigil" src="' + BASE + 'sigil.gif" alt="">' +
+      '<canvas class="sigil" id="emblem" aria-hidden="true"></canvas>' +
       (split ? '<div class="owner">' + esc(split[1]) + "</div>" : "") +
       '<h1 aria-label="' + esc(title(c)) + '">' + esc(split ? split[2] : title(c)) + "</h1>" +
       (c.guild ? '<div class="guild">&lt;' + esc(c.guild) + "&gt;</div>" : "") +
@@ -113,6 +113,9 @@ function render() {
   drawList();
   drawCard();
   wire();
+  // the emblem: ?emblem=alembic for the flask drawn by circles, otherwise the golden seed head
+  const kind = new URLSearchParams(location.search).get("emblem") || "seed";
+  if (window.Shingle && window.Shingle.sigil) window.Shingle.sigil(document.getElementById("emblem"), kind);
 }
 
 function drawList() {
