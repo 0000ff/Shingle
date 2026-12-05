@@ -113,9 +113,8 @@ function render() {
   drawList();
   drawCard();
   wire();
-  // the emblem: ?emblem=alembic for the flask drawn by circles, otherwise the golden seed head
-  const kind = new URLSearchParams(location.search).get("emblem") || "seed";
-  if (window.Shingle && window.Shingle.sigil) window.Shingle.sigil(document.getElementById("emblem"), kind);
+  // the emblem, drawn live (sigil.js)
+  if (window.Shingle && window.Shingle.sigil) window.Shingle.sigil(document.getElementById("emblem"));
 }
 
 function drawList() {
