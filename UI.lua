@@ -419,10 +419,10 @@ local function BuildSignPage(page)
     y = y - 24
     return e
   end
-  sign.ruleG = RuleBox("Guild", 90, function(c) return c.sign.rule.guild end, function(v)
+  sign.ruleG = RuleBox("Guild", 160, function(c) return c.sign.rule.guild end, function(v)
     local c = UI.Char(); if c then c.sign.rule.guild = v; ns.Changed(c, "rule") end
   end, "What guildmates see, e.g. \"Your mats, free for guildies\". Empty = same as public.")
-  sign.ruleP = RuleBox("Public", 90, function(c) return c.sign.rule.public end, function(v)
+  sign.ruleP = RuleBox("Public", 160, function(c) return c.sign.rule.public end, function(v)
     local c = UI.Char(); if c then c.sign.rule.public = v; ns.Changed(c, "rule") end
   end, "What everyone else sees, e.g. \"Your mats + tip\".")
   sign.note = RuleBox("Note", 120, function(c) return c.sign.note end, function(v)

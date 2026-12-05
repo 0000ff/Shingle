@@ -1,6 +1,10 @@
 # Changelog
 
 ## 1.4.2
+- Shop page: a proper game window (title bar and skill bar, Filter menu, folding categories, profession tabs),
+  icons framed in their quality colour, item tooltips on hover, prices drawn as coins; no order message.
+- House rule now reads "Free with your mats unless specified. Guild sourced recipes will always be free."
+  (signs on the old default switch over); rule boxes take up to 160 letters.
 - Companion: a token that can't create gists is explained in plain words (GitHub answers "404 Not Found"), checked
   when pasted, and can be replaced on the spot; --setup replaces the web shop's token instead of adding a second shop.
 

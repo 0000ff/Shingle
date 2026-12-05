@@ -31,7 +31,8 @@ local DEFAULTS = {
   headings = "game",     -- Discord headings: "game" = the profession window's categories, "role" = by what recipes do
 }
 ns.DEFAULTS = DEFAULTS
-ns.DEFAULT_RULE = "Free with your mats unless specified"
+ns.DEFAULT_RULE = "Free with your mats unless specified. Guild sourced recipes will always be free."
+local OLD_DEFAULT_RULE = "Free with your mats unless specified"
 
 -- Recipes on a cooldown that the scan won't always see as "on cooldown".
 local COOLDOWN_NAMES = { ["Mooncloth"] = true, ["Refined Deeprock Salt"] = true }
@@ -72,6 +73,9 @@ function ns.InitDB()
       if c.sign.rule.guild == "" and c.sign.rule.public == "" then c.sign.rule.public = ns.DEFAULT_RULE end
       c.sign.ruleSet = true
     end
+    -- the house rule's wording grew: signs still on the old default get the new one
+    if c.sign.rule.public == OLD_DEFAULT_RULE then c.sign.rule.public = ns.DEFAULT_RULE end
+    if c.sign.rule.guild == OLD_DEFAULT_RULE then c.sign.rule.guild = ns.DEFAULT_RULE end
   end
   -- forget guildmates' signs not refreshed in 45 days
   local cutoff = time() - 45 * 86400

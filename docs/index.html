@@ -11,200 +11,270 @@
 <style>
 :root {
   --walnut: #2a1d17;
-  --walnut-deep: #20160f;
-  --panel: #36271f;
-  --panel-raised: #412f25;
+  --walnut-deep: #1c130d;
+  --panel: #33251d;
+  --panel-raised: #3d2c22;
+  --inset: #1f1610;
   --line: #5a4434;
   --parchment: #eadcc2;
   --muted: #a8977d;
+  --faint: #7d6d58;
   --brass: #c9a05a;
-  --brass-bright: #e3c07c;
-  --brass-dark: #8a6a35;
-  --verdigris: #6fae9c;
-  --ember: #d98b4a;
-  --q0: #9d9d9d; --q1: #f4efe4; --q2: #3fd65a; --q3: #4aa3ff; --q4: #b779f2; --q5: #ff9a2e;
+  --brass-bright: #e6c47f;
+  --brass-dark: #7d5f30;
+  --verdigris: #74b9a5;
+  --ember: #e09450;
+  --q0: #9d9d9d; --q1: #f2ede2; --q2: #3fd65a; --q3: #4aa3ff; --q4: #b779f2; --q5: #ff9a2e;
   --serif: "IM Fell English", "Iowan Old Style", Georgia, serif;
   --sans: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
-  --radius-plate: 3px;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
+html, body { margin: 0; min-height: 100%; }
 body {
   background:
-    repeating-linear-gradient(92deg, rgba(255,255,255,.012) 0 2px, transparent 2px 9px),
-    radial-gradient(120% 80% at 50% 0%, #34241b 0%, var(--walnut) 55%, var(--walnut-deep) 100%);
+    radial-gradient(140% 90% at 50% -10%, rgba(201,160,90,.10), transparent 55%),
+    repeating-linear-gradient(91deg, rgba(255,255,255,.014) 0 2px, transparent 2px 11px),
+    radial-gradient(120% 90% at 50% 0%, #34241b 0%, var(--walnut) 50%, var(--walnut-deep) 100%);
   background-attachment: fixed;
   color: var(--parchment);
   font: 16px/1.45 var(--sans);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
-a { color: var(--brass-bright); }
-a:hover { color: #f3d79c; }
+a { color: var(--brass-bright); text-decoration-color: rgba(230,196,127,.4); text-underline-offset: 2px; }
+a:hover { color: #f6dda5; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--brass-bright); outline-offset: 2px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.shop { max-width: 1120px; margin: 0 auto; padding: 28px 24px 40px; min-height: 100%; display: flex; flex-direction: column; }
+.shop { max-width: 1160px; margin: 0 auto; padding: 30px 24px 36px; }
 
-/* ---- the sign over the door ---------------------------------------- */
-.sign { display: grid; grid-template-columns: 1fr auto; gap: 8px 32px; align-items: start; padding-bottom: 20px; }
-.sign h1 { font: 400 clamp(34px, 5vw, 52px)/1.05 var(--serif); margin: 0; letter-spacing: .005em; }
-.sign .who { color: var(--muted); margin: 6px 0 0; font-size: 15px; }
-.sign .who select {
-  background: var(--panel); color: var(--parchment); border: 1px solid var(--line); border-radius: 4px;
-  padding: 2px 6px; margin-left: 6px; font: inherit;
-}
-.rule {
-  margin: 14px 0 0; font: italic 400 19px/1.35 var(--serif); color: var(--brass-bright);
-  padding-left: 14px; border-left: 3px solid var(--brass-dark);
-}
+/* ---- the sign over the door ------------------------------------------ */
+.sign { display: grid; grid-template-columns: 1fr auto; gap: 8px 40px; align-items: start; padding: 0 6px 24px; }
+.sign h1 { font: 400 clamp(36px, 5.2vw, 56px)/1.02 var(--serif); margin: 0; text-shadow: 0 2px 0 rgba(0,0,0,.45); }
+.who { color: var(--muted); margin: 8px 0 0; font-size: 15px; }
+.who select { background: var(--panel); color: var(--parchment); border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px; margin-left: 8px; font: inherit; }
+.rule { margin: 14px 0 0; font: italic 400 20px/1.35 var(--serif); color: var(--brass-bright); padding-left: 14px; border-left: 3px solid var(--brass-dark); max-width: 50ch; }
 .note { margin: 6px 0 0 17px; color: var(--muted); font-size: 15px; max-width: 62ch; }
-.cooldowns { min-width: 220px; margin: 6px 0 0; font-size: 15px; }
-.cooldowns ul { margin: 0; padding: 0; list-style: none; }
-.cooldowns h2 { font: 400 17px var(--serif); color: var(--brass); margin: 0 0 4px; }
-.cooldowns li { display: flex; justify-content: space-between; gap: 18px; padding: 2px 0; }
-.cooldowns .when { color: var(--ember); }
-.cooldowns .when.ready { color: var(--verdigris); }
+.timers { min-width: 240px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 6px; background: rgba(0,0,0,.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.03); }
+.timers h2 { font: 400 18px var(--serif); color: var(--brass); margin: 0 0 6px; }
+.timers ul { margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.timers li { display: flex; justify-content: space-between; gap: 22px; padding: 2px 0; }
+.when { color: var(--ember); }
+.when.ready { color: var(--verdigris); }
 
-/* ---- profession tabs ------------------------------------------------- */
-.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 0; }
-.tab {
-  display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; cursor: pointer;
-  background: var(--panel); border: 1px solid var(--line); border-bottom: none; border-radius: 6px 6px 0 0;
-  color: var(--muted);
-}
-.tab img { width: 26px; height: 26px; border-radius: 3px; }
-.tab .skill { display: block; font-size: 12px; color: var(--muted); line-height: 1; }
-.tab .name { display: block; line-height: 1.1; }
-.tab[aria-selected="true"] { background: var(--panel-raised); color: var(--parchment); box-shadow: inset 0 2px 0 var(--brass); }
-.gathering { margin-left: auto; align-self: center; color: var(--muted); font-size: 14px; }
-
-/* ---- the window ------------------------------------------------------ */
+/* ---- the window --------------------------------------------------------- */
 .window {
-  display: grid; grid-template-columns: minmax(300px, 400px) 1fr; height: clamp(560px, calc(100vh - 250px), 980px);
-  background: var(--panel-raised); border: 1px solid var(--line); border-radius: 0 8px 8px 8px;
-  box-shadow: 0 18px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);
-  overflow: hidden;
+  position: relative; display: grid; grid-template-rows: auto 1fr;
+  height: clamp(600px, calc(100vh - 230px), 1000px);
+  background: var(--panel-raised);
+  border: 1px solid #1a110b; border-radius: 10px;
+  box-shadow:
+    0 0 0 3px #4b3726, 0 0 0 4px #1a110b, 0 0 0 5px rgba(201,160,90,.35),
+    0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05);
 }
-.list { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
-.tools { padding: 12px; display: grid; gap: 8px; border-bottom: 1px solid var(--line); }
-.search {
-  width: 100%; padding: 8px 10px; border-radius: 5px; border: 1px solid var(--line);
-  background: var(--walnut-deep); color: var(--parchment); font: inherit;
+/* rivets on the frame's corners */
+.window::before, .window::after {
+  content: ""; position: absolute; top: -7px; width: 10px; height: 10px; border-radius: 50%; z-index: 2;
+  background: radial-gradient(circle at 35% 35%, #f6e2b0, #9c7639 55%, #4a3517); box-shadow: 0 1px 1px rgba(0,0,0,.6);
 }
-.search::placeholder { color: #7d6d58; }
-.filters { display: flex; gap: 14px; font-size: 14px; color: var(--muted); }
-.filters label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-.filters input { accent-color: var(--brass); }
-.recipes { overflow-y: auto; flex: 1; padding: 6px 0 18px; }
+.window::before { left: -7px; } .window::after { right: -7px; }
 
-/* drawers: the category plates are the cabinet's brass label holders */
-.drawer { margin: 10px 10px 2px; }
+.titlebar {
+  display: flex; align-items: center; gap: 14px; padding: 10px 16px;
+  background: linear-gradient(180deg, #4a3628, #3a2a20); border-bottom: 1px solid #1a110b;
+  border-radius: 10px 10px 0 0; box-shadow: inset 0 1px 0 rgba(255,235,200,.08), 0 1px 0 rgba(201,160,90,.15);
+}
+.titlebar h2 { font: 400 25px/1 var(--serif); margin: 0; color: var(--brass-bright); text-shadow: 0 1px 0 #000; }
+.skill { flex: 1; max-width: 360px; margin-left: 10px; }
+.skill .bar { position: relative; height: 16px; border-radius: 8px; background: #140d08; box-shadow: inset 0 1px 2px #000, 0 0 0 1px #5a4434; overflow: hidden; }
+.skill .fill { position: absolute; inset: 0 auto 0 0; border-radius: 8px; background: linear-gradient(180deg, #8fd0b8, #3f8f78); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+.skill .val { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 1px #000; }
+.titlebar .count { margin-left: auto; color: var(--muted); font-size: 14px; }
+
+.body { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; min-height: 0; }
+.body > * { min-width: 0; }
+
+/* list ------------------------------------------------------------------- */
+.list { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-right: 1px solid #1a110b; box-shadow: 1px 0 0 rgba(201,160,90,.12); border-radius: 0 0 0 10px; }
+.tools { padding: 12px; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid #1a110b; }
+.search {
+  flex: 1; min-width: 0; padding: 8px 10px 8px 32px; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--inset) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a8977d' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E") no-repeat 10px 50%;
+  color: var(--parchment); font: inherit; box-shadow: inset 0 1px 3px rgba(0,0,0,.6);
+}
+.search::placeholder { color: var(--faint); }
+.filter { position: relative; }
+.filter > button {
+  padding: 7px 12px; border-radius: 6px; cursor: pointer; border: 1px solid #6f5226; color: #2b1d0f; font-weight: 700; font-size: 14px;
+  background: linear-gradient(180deg, #dcba78, #a98243); box-shadow: inset 0 1px 0 rgba(255,240,200,.55), 0 1px 3px rgba(0,0,0,.4);
+}
+.filter > button[aria-expanded="true"], .filter > button.on { background: linear-gradient(180deg, #f0d391, #c49a52); }
+.menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 200px; padding: 6px;
+  background: #22170f; border: 1px solid var(--brass-dark); border-radius: 6px; box-shadow: 0 12px 30px rgba(0,0,0,.6);
+}
+.menu[hidden] { display: none; }
+.menu label { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 4px; cursor: pointer; font-size: 15px; }
+.menu label:hover { background: rgba(201,160,90,.12); }
+.menu input { accent-color: var(--brass); }
+
+.recipes { overflow-y: auto; flex: 1; padding: 6px 0 18px; scrollbar-color: var(--brass-dark) transparent; }
+.drawer { margin: 8px 10px 2px; }
 .plate {
   width: 100%; display: flex; align-items: center; gap: 10px; cursor: pointer; text-align: left;
-  padding: 5px 12px; border-radius: var(--radius-plate);
-  background: linear-gradient(180deg, #d9b673 0%, #b8904c 48%, #9c7639 100%);
+  padding: 5px 12px 5px 10px; border-radius: 3px;
+  background: linear-gradient(180deg, #dcba78 0%, #b8904c 50%, #9c7639 100%);
   border: 1px solid #6f5226; color: #2b1d0f;
-  box-shadow: inset 0 1px 0 rgba(255,240,200,.55), inset 0 -1px 0 rgba(0,0,0,.25), 0 1px 2px rgba(0,0,0,.4);
+  box-shadow: inset 0 1px 0 rgba(255,240,200,.55), inset 0 -1px 0 rgba(0,0,0,.25), 0 1px 2px rgba(0,0,0,.45);
   font: 400 17px/1.2 var(--serif);
 }
-.plate::before, .plate::after {
-  content: ""; width: 5px; height: 5px; border-radius: 50%; flex: none;
-  background: radial-gradient(circle at 35% 35%, #f6e2b0, #6b4f22);
-  box-shadow: 0 0 0 1px rgba(0,0,0,.25);
-}
+.plate .chev { width: 10px; transition: transform .15s; font-size: 10px; }
+.plate[aria-expanded="false"] .chev { transform: rotate(-90deg); }
 .plate .label { flex: 1; }
 .plate .count { font: 500 13px var(--sans); color: #4a3517; }
-.plate[aria-expanded="false"] { filter: saturate(.75) brightness(.86); }
-.drawer ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.plate[aria-expanded="false"] { filter: saturate(.7) brightness(.82); }
+.drawer ul { list-style: none; margin: 3px 0 0; padding: 0; }
 .drawer[data-closed] ul { display: none; }
 
 .row {
-  width: 100%; display: grid; grid-template-columns: 28px 26px 1fr auto; align-items: center; gap: 8px;
-  padding: 5px 10px 5px 8px; border: 0; background: none; cursor: pointer; text-align: left;
-  border-radius: 4px; border-left: 3px solid transparent;
+  width: 100%; display: grid; grid-template-columns: 26px 30px 1fr auto; align-items: center; gap: 8px;
+  padding: 4px 10px 4px 6px; border: 0; background: none; cursor: pointer; text-align: left; border-radius: 4px;
 }
-.row:hover { background: rgba(255,255,255,.04); }
-.row[aria-current="true"] { background: rgba(201,160,90,.14); border-left-color: var(--brass); }
-.row .lvl { color: var(--muted); font-size: 13px; text-align: right; }
-.row img { width: 26px; height: 26px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.5); }
+.row:hover { background: linear-gradient(90deg, rgba(230,196,127,.10), rgba(230,196,127,.02)); }
+.row[aria-current="true"] { background: linear-gradient(90deg, rgba(230,196,127,.24), rgba(230,196,127,.05)); box-shadow: inset 2px 0 0 var(--brass-bright); }
+.row .lvl { color: var(--faint); font-size: 13px; text-align: right; }
 .row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.row .star { color: var(--brass-bright); margin-left: 4px; }
-.row .lock { margin-left: 4px; font-size: 12px; opacity: .8; }
+.row .star { color: var(--brass-bright); margin-left: 5px; font-size: 13px; }
+.row .lock { margin-left: 4px; font-size: 11px; opacity: .8; }
 .row .side { display: flex; gap: 6px; align-items: center; font-size: 13px; }
-.chip { padding: 0 7px; border-radius: 10px; background: rgba(201,160,90,.18); color: var(--brass-bright); white-space: nowrap; }
-.chip.cd { background: rgba(217,139,74,.16); color: var(--ember); }
-.chip.ready { background: rgba(111,174,156,.16); color: var(--verdigris); }
+
+/* icons wear a frame in their quality colour, like in your bags */
+.icon { display: block; border-radius: 4px; background: #000 center/cover; box-shadow: 0 0 0 1px #000, 0 0 0 2px var(--qf, #5a4434); flex: none; }
+.icon.s { width: 28px; height: 28px; }
+.icon.m { width: 40px; height: 40px; }
+.icon.l { width: 68px; height: 68px; border-radius: 6px; box-shadow: 0 0 0 1px #000, 0 0 0 3px var(--qf, var(--brass-dark)), 0 0 20px -2px var(--qg, transparent), 0 6px 14px rgba(0,0,0,.5); }
+.qf0 { --qf: #6b6b6b; } .qf1 { --qf: #6e6252; } .qf2 { --qf: #1f9e33; --qg: rgba(63,214,90,.35); } .qf3 { --qf: #1f6fd1; --qg: rgba(74,163,255,.4); }
+.qf4 { --qf: #8a46cc; --qg: rgba(183,121,242,.45); } .qf5 { --qf: #d9741a; --qg: rgba(255,154,46,.45); }
 .q0 { color: var(--q0); } .q1 { color: var(--q1); } .q2 { color: var(--q2); } .q3 { color: var(--q3); } .q4 { color: var(--q4); } .q5 { color: var(--q5); }
+
+.chip { padding: 0 7px; border-radius: 10px; white-space: nowrap; font-size: 12.5px; }
+.chip.cd { background: rgba(224,148,80,.16); color: var(--ember); }
+.chip.ready { background: rgba(116,185,165,.16); color: var(--verdigris); }
+.chip.price { background: rgba(0,0,0,.28); color: var(--parchment); font-weight: 500; }
 .empty { padding: 28px 18px; color: var(--muted); }
 
-/* ---- the schematic ------------------------------------------------------ */
-.detail { padding: 28px 32px 32px; overflow-y: auto; min-height: 0; }
+/* coins */
+.coins { display: inline-flex; gap: 6px; align-items: baseline; white-space: nowrap; }
+.coin { display: inline-flex; align-items: center; gap: 3px; }
+.coin::after { content: ""; width: .72em; height: .72em; border-radius: 50%; display: inline-block; transform: translateY(.06em); box-shadow: inset 0 -1px 0 rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.4); }
+.coin.g::after { background: radial-gradient(circle at 35% 30%, #fff1b8, #e8b830 55%, #946a12); }
+.coin.s::after { background: radial-gradient(circle at 35% 30%, #ffffff, #c6ccd4 55%, #6d7680); }
+.coin.c::after { background: radial-gradient(circle at 35% 30%, #ffd0a8, #c46d34 55%, #6e3412); }
+
+/* schematic ---------------------------------------------------------------- */
+.detail { padding: 26px 32px 32px; overflow-y: auto; min-height: 0; background: radial-gradient(120% 70% at 60% 0%, rgba(201,160,90,.07), transparent 60%); border-radius: 0 0 10px 0; }
 .detail .back { display: none; }
-.head { display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: center; }
-.head img { width: 64px; height: 64px; border-radius: 6px; box-shadow: 0 0 0 2px var(--brass-dark), 0 6px 14px rgba(0,0,0,.4); }
-.head h2 { font: 400 30px/1.15 var(--serif); margin: 0; }
-.head .req { color: var(--muted); font-size: 15px; margin-top: 2px; }
-.head .star { color: var(--brass-bright); margin-left: 10px; }
-.effects { margin: 20px 0 0; max-width: 62ch; }
-.effects p { margin: 0 0 4px; }
-.effects .use { color: var(--verdigris); }
-.effects .flavor { color: var(--brass); font-style: italic; }
-.effects .req { color: var(--muted); }
+.head { display: grid; grid-template-columns: 68px 1fr; gap: 18px; align-items: center; }
+.head h3 { font: 400 32px/1.1 var(--serif); margin: 0; text-shadow: 0 1px 0 #000; }
+.head .req { color: var(--muted); font-size: 15px; margin-top: 4px; }
+.head .tag { color: var(--brass-bright); margin-left: 12px; }
+.card {
+  margin-top: 20px; max-width: 64ch; padding: 12px 16px; border-radius: 6px;
+  background: rgba(12,8,5,.55); border: 1px solid rgba(201,160,90,.28); box-shadow: inset 0 0 0 1px rgba(0,0,0,.5);
+}
+.card p { margin: 0 0 4px; }
+.card p:last-child { margin-bottom: 0; }
+.card .use { color: var(--verdigris); }
+.card .flavor { color: var(--brass); font-style: italic; }
+.card .req { color: var(--muted); }
 .section { margin-top: 26px; }
-.section h3 { font: 400 19px var(--serif); color: var(--brass); margin: 0 0 10px; }
-.mats { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.section h4 { font: 400 20px var(--serif); color: var(--brass); margin: 0 0 10px; }
+.mats { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .mat {
-  display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center;
-  padding: 6px 10px 6px 6px; background: var(--walnut-deep); border: 1px solid var(--line); border-radius: 6px;
+  display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center;
+  padding: 6px 12px 6px 6px; background: var(--inset); border: 1px solid #4a3828; border-radius: 6px;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.6);
 }
 .mat .slot { position: relative; width: 40px; height: 40px; }
-.mat img { width: 40px; height: 40px; border-radius: 4px; }
-.mat .qty { position: absolute; right: -2px; bottom: -4px; font-weight: 700; font-size: 14px; color: #fff;
-  text-shadow: 0 0 2px #000, 0 0 3px #000, 1px 1px 0 #000; }
+.mat .qty { position: absolute; right: -1px; bottom: -3px; font-weight: 700; font-size: 15px; color: #fff; text-shadow: 0 0 2px #000, 0 0 3px #000, 1px 1px 0 #000; }
 .mat .mn { line-height: 1.2; }
 .mat a { text-decoration: none; }
 .mat a:hover { text-decoration: underline; }
-.terms { display: flex; flex-wrap: wrap; gap: 28px; }
-.price { font: 400 34px/1 var(--serif); color: var(--brass-bright); }
-.price small { display: block; font: 15px var(--sans); color: var(--muted); margin-top: 6px; }
-.house { font: italic 19px/1.35 var(--serif); color: var(--parchment); max-width: 36ch; }
+.terms { display: flex; flex-wrap: wrap; gap: 34px; align-items: flex-start; }
+.cost { font: 400 34px/1 var(--serif); color: var(--brass-bright); }
+.cost .coins { font: 700 28px/1 var(--sans); color: var(--parchment); }
+.cost small { display: block; font: 15px var(--sans); color: var(--muted); margin-top: 8px; }
+.house { font: italic 20px/1.35 var(--serif); color: var(--parchment); max-width: 40ch; }
 .timer { font: 400 26px/1 var(--serif); color: var(--ember); }
 .timer.ready { color: var(--verdigris); }
-.more { margin: 28px 0 0; font-size: 14px; }
-.hint { color: var(--muted); font-size: 14px; }
-.welcome { max-width: 52ch; padding-top: 30px; color: var(--muted); }
-.welcome h2 { font: 400 28px var(--serif); color: var(--parchment); margin: 0 0 10px; }
+.hint { color: var(--muted); font-size: 14px; margin-top: 8px; }
+.more { margin: 30px 0 0; font-size: 14px; }
+.welcome { max-width: 50ch; padding-top: 34px; color: var(--muted); }
+.welcome h3 { font: 400 30px var(--serif); color: var(--parchment); margin: 0 0 10px; }
 
-.foot { margin-top: 16px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+/* profession tabs hang from the window's bottom edge */
+.tabs { display: flex; gap: 4px; padding: 0 16px; position: absolute; left: 0; top: 100%; margin-top: 4px; }
+.tab {
+  display: flex; align-items: center; gap: 8px; padding: 6px 14px 7px 7px; cursor: pointer;
+  background: linear-gradient(0deg, #2a1e16, #36271e); border: 1px solid #1a110b; border-top: none;
+  border-radius: 0 0 7px 7px; color: var(--muted); box-shadow: 0 4px 10px rgba(0,0,0,.35);
+}
+.tab .icon { width: 22px; height: 22px; }
+.tab .t { line-height: 1.05; text-align: left; }
+.tab .t small { display: block; font-size: 11.5px; color: var(--faint); }
+.tab[aria-selected="true"] { background: linear-gradient(0deg, #4a3628, var(--panel-raised)); color: var(--brass-bright); padding-bottom: 10px; }
+.gathering { position: absolute; right: 18px; top: 100%; margin-top: 14px; color: var(--muted); font-size: 13.5px; }
 
-.status { max-width: 60ch; margin: 12vh auto; text-align: left; }
-.status h1 { font: 400 40px var(--serif); margin: 0 0 12px; }
+.foot { margin-top: 74px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+/* item tooltips ---------------------------------------------------------------- */
+.tip {
+  position: fixed; z-index: 50; max-width: 320px; padding: 10px 12px; pointer-events: none;
+  background: rgba(10,7,16,.95); border: 1px solid #8f8a9e; border-radius: 5px;
+  box-shadow: 0 0 0 1px #000, 0 10px 28px rgba(0,0,0,.6); font-size: 14.5px; line-height: 1.35;
+}
+.tip[hidden] { display: none; }
+.tip .tn { font-size: 16px; font-weight: 500; margin-bottom: 2px; }
+.tip p { margin: 2px 0 0; color: #f2ede2; }
+.tip .use { color: #3fd65a; }
+.tip .flavor { color: #ffd100; }
+.tip .req, .tip .dim { color: #b8b3a8; }
+
+.status { max-width: 60ch; margin: 14vh auto; }
+.status h1 { font: 400 42px var(--serif); margin: 0 0 12px; }
 .status p { color: var(--muted); font-size: 17px; }
+.status .bottle { width: 54px; height: 54px; margin-bottom: 18px; border-radius: 6px; opacity: .9; animation: sway 2.4s ease-in-out infinite; }
+@keyframes sway { 50% { transform: rotate(-8deg) translateY(-2px); } }
 
 @media (max-width: 760px) {
-  .shop { padding: 18px 12px 28px; }
-  .sign { grid-template-columns: 1fr; }
-  .window { grid-template-columns: 1fr; border-radius: 0 8px 8px 8px; position: relative; height: 78vh; }
-  .list { border-right: 0; }
+  .shop { padding: 18px 12px 24px; }
+  .sign { grid-template-columns: 1fr; padding: 0 2px 18px; }
+  .timers { min-width: 0; }
+  .window { height: 80vh; }
+  .titlebar { flex-wrap: wrap; gap: 10px; }
+  .skill { order: 3; flex-basis: 100%; max-width: none; margin-left: 0; }
+  .titlebar .count { display: none; }
+  .body { grid-template-columns: minmax(0, 1fr); position: relative; overflow: hidden; }
+  .list { border-right: 0; border-radius: 0 0 10px 10px; }
   .detail {
-    position: absolute; inset: 0; background: var(--panel-raised); padding: 18px 18px 28px;
-    transform: translateX(100%); transition: transform .22s ease; visibility: hidden;
+    position: absolute; inset: 0; background: var(--panel-raised); padding: 16px 18px 28px;
+    transform: translateX(100%); transition: transform .22s ease; visibility: hidden; z-index: 5;
   }
   .window.open .detail { transform: none; visibility: visible; }
   .detail .back { display: inline-block; margin-bottom: 14px; background: none; border: 0; color: var(--brass-bright); cursor: pointer; padding: 4px 0; font-size: 16px; }
-  .gathering { margin-left: 0; width: 100%; }
+  .gathering { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  * { transition: none !important; animation: none !important; }
 }
 </style>
 </head>
 <body>
-<div id="app" class="shop" aria-live="polite">
+<div id="app" class="shop">
   <div class="status"><h1>Opening the shop…</h1></div>
 </div>
+<div class="tip" id="tip" hidden></div>
 
 <script>
 "use strict";
@@ -216,22 +286,23 @@ button { font: inherit; color: inherit; }
 // attribute is checked first: icon names are plain words, links are https.
 const ICON = (name, size) => "https://wow.zamimg.com/images/wow/icons/" + (size || "large") + "/" +
   (/^[a-z0-9_-]+$/i.test(name || "") ? name.toLowerCase() : "inv_misc_questionmark") + ".jpg";
+const CLASS_COLORS = { WARRIOR: "#C69B6D", PALADIN: "#F48CBA", HUNTER: "#AAD372", ROGUE: "#FFF468", PRIEST: "#FFFFFF",
+  SHAMAN: "#2f8be0", MAGE: "#3FC7EB", WARLOCK: "#9a9bf2", DRUID: "#FF7C0A" };
+
+const state = { shop: null, text: "", char: 0, prof: 0, recipe: null, query: "", featuredOnly: false, pricedOnly: false, closed: {} };
+const app = document.getElementById("app");
+const tip = document.getElementById("tip");
+
 function linkBase() {
   const b = state.shop && state.shop.linkBase;
   return typeof b === "string" && /^https:\/\/[^\s"'<>]+$/.test(b) ? b.replace(/\/?$/, "/") : null;
 }
-const CLASS_COLORS = { WARRIOR: "#C69B6D", PALADIN: "#F48CBA", HUNTER: "#AAD372", ROGUE: "#FFF468", PRIEST: "#FFFFFF",
-  SHAMAN: "#2f8be0", MAGE: "#3FC7EB", WARLOCK: "#9a9bf2", DRUID: "#FF7C0A" };
-
-const state = { shop: null, char: 0, prof: 0, recipe: null, query: "", featuredOnly: false, closed: {}, loadedAt: 0 };
-const app = document.getElementById("app");
-
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 function now() { return Math.floor(Date.now() / 1000); }
 function untilText(ready) {
-  let s = ready - now();
+  const s = ready - now();
   if (s <= 0) return "Ready";
   const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.ceil((s % 3600) / 60);
   if (d > 0) return "Ready in " + d + "d " + h + "h";
@@ -245,7 +316,20 @@ function agoText(t) {
   if (s < 86400 * 2) return Math.round(s / 3600) + " hours ago";
   return Math.round(s / 86400) + " days ago";
 }
-function q(quality) { return "q" + (quality >= 0 && quality <= 5 ? quality : 1); }
+function qn(quality) { return quality >= 0 && quality <= 5 ? quality : 1; }
+function icon(name, size, quality, extra) {
+  return '<span class="icon ' + size + " qf" + qn(quality) + '" aria-hidden="true"' + (extra || "") +
+    ' style="background-image:url(\'' + ICON(name, size === "s" ? "medium" : "large") + '\')"></span>';
+}
+// "15g", "1g 50s", "75c" as coins; anything else stays words
+function coins(text) {
+  const t = String(text || "").trim();
+  if (!/^(\d+(\.\d+)?\s*[gsc]\s*)+$/i.test(t)) return null;
+  return '<span class="coins">' + t.match(/\d+(\.\d+)?\s*[gsc]/gi).map(p => {
+    const m = /^(\d+(?:\.\d+)?)\s*([gsc])$/i.exec(p.trim());
+    return '<span class="coin ' + m[2].toLowerCase() + '">' + esc(m[1]) + "</span>";
+  }).join("") + "</span>";
+}
 
 // ---- loading --------------------------------------------------------------
 async function load() {
@@ -278,7 +362,6 @@ async function load() {
     state.text = text;
     const first = !state.shop;
     state.shop = data;
-    state.loadedAt = now();
     if (first) restoreFromHash();
     render();
   } catch (err) {
@@ -286,7 +369,7 @@ async function load() {
   }
 }
 function showStatus(title, body) {
-  app.innerHTML = '<div class="status"><h1>' + esc(title) + "</h1><p>" + body + "</p></div>";
+  app.innerHTML = '<div class="status"><img class="bottle" alt="" src="' + ICON("inv_potion_93") + '"><h1>' + esc(title) + "</h1><p>" + body + "</p></div>";
   document.title = title;
 }
 
@@ -309,9 +392,12 @@ function saveHash() {
 function currentChar() { return state.shop.characters[state.char] || state.shop.characters[0]; }
 function currentProf() { const c = currentChar(); return c.professions[state.prof] || c.professions[0]; }
 function item(id) { return (state.shop.items || {})[id] || { name: "Item " + id, quality: 1 }; }
+function allRecipes(p) { return (p && p.categories || []).flatMap(cat => cat.recipes); }
+function findRecipe(id) { return allRecipes(currentProf()).find(r => r.id === id) || null; }
 
 function matches(r) {
   if (state.featuredOnly && !r.featured) return false;
+  if (state.pricedOnly && !r.price) return false;
   const words = state.query.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return true;
   const hay = [r.name, r.short || "", (r.effect || []).join(" "), (r.reagents || []).map(x => item(x.item).name).join(" ")]
@@ -330,43 +416,52 @@ function render() {
       shop.characters.map((x, i) => '<option value="' + i + '"' + (i === state.char ? " selected" : "") + ">" + esc(x.name) + "</option>").join("") +
       "</select></label>"
     : "";
-
   const cds = (c.cooldowns || []).slice().sort((a, b) => a.name.localeCompare(b.name));
   const cdTitle = cds.length && cds.every(x => /^Transmute/.test(x.name)) ? "Transmutes" : "Cooldowns";
-  const cdHtml = cds.length ? '<div class="cooldowns"><h2>' + cdTitle + "</h2><ul>" +
+  const timers = cds.length ? '<aside class="timers"><h2>' + cdTitle + "</h2><ul>" +
     cds.map(x => '<li><span>' + esc(x.name.replace(/^Transmute: /, "")) + '</span><span class="when' + (x.ready <= now() ? " ready" : "") +
-      '" data-ready="' + Number(x.ready) + '">' + esc(untilText(x.ready)) + "</span></li>").join("") + "</ul></div>" : "<div></div>";
+      '" data-ready="' + Number(x.ready) + '">' + esc(untilText(x.ready)) + "</span></li>").join("") + "</ul></aside>" : "<div></div>";
 
+  const skill = p && p.skill ? Math.min(100, Math.round(100 * p.skill / (p.max || p.skill))) : 0;
   const tabs = c.professions.map((x, i) =>
-    '<button class="tab" role="tab" data-prof="' + i + '" aria-selected="' + (x === p) + '">' +
-    '<img alt="" src="' + ICON(x.icon, "medium") + '"><span><span class="name">' + esc(x.name) + '</span><span class="skill">' +
-    (x.skill ? x.skill + (x.max ? " / " + x.max : "") : "") + "</span></span></button>").join("");
+    '<button class="tab" role="tab" data-prof="' + i + '" aria-selected="' + (x === p) + '">' + icon(x.icon, "s", 1) +
+    '<span class="t">' + esc(x.name) + "<small>" + (x.skill ? Number(x.skill) + (x.max ? " / " + Number(x.max) : "") : "") + "</small></span></button>").join("");
   const gathering = (c.gathering || []).length
-    ? '<span class="gathering">Also gathers: ' + c.gathering.map(g => esc(g.name) + " " + g.skill).join(", ") + "</span>" : "";
+    ? '<span class="gathering">Also gathers ' + c.gathering.map(g => esc(g.name) + " " + Number(g.skill)).join(", ") + "</span>" : "";
+  const n = allRecipes(p).length;
 
   app.innerHTML =
-    '<header class="sign">' +
-      "<div>" +
-        '<h1 style="color:' + color + '">' + esc(c.name) + "</h1>" +
-        '<p class="who">' + esc(who) + (c.guild ? " of &lt;" + esc(c.guild) + "&gt;" : "") + charPick + "</p>" +
-        (c.rule ? '<p class="rule">' + esc(c.rule) + "</p>" : "") +
-        (c.note ? '<p class="note">' + esc(c.note) + "</p>" : "") +
-      "</div>" + cdHtml +
-    "</header>" +
-    '<nav class="tabs" role="tablist" aria-label="Professions">' + tabs + gathering + "</nav>" +
+    '<header class="sign"><div>' +
+      '<h1 style="color:' + color + '">' + esc(c.name) + "</h1>" +
+      '<p class="who">' + esc(who) + (c.guild ? " of &lt;" + esc(c.guild) + "&gt;" : "") + charPick + "</p>" +
+      (c.rule ? '<p class="rule">' + esc(c.rule) + "</p>" : "") +
+      (c.note ? '<p class="note">' + esc(c.note) + "</p>" : "") +
+    "</div>" + timers + "</header>" +
     '<main class="window" id="window">' +
-      '<section class="list" aria-label="Recipes">' +
-        '<div class="tools">' +
-          '<label class="visually-hidden" for="search">Search recipes</label>' +
-          '<input id="search" class="search" type="search" placeholder="Search recipes, effects or materials" value="' + esc(state.query) + '" autocomplete="off">' +
-          '<div class="filters"><label><input type="checkbox" id="featured"' + (state.featuredOnly ? " checked" : "") + "> Featured only</label></div>" +
-        "</div>" +
-        '<div class="recipes" id="recipes"></div>' +
-      "</section>" +
-      '<section class="detail" id="detail" aria-label="Recipe"></section>' +
+      '<div class="titlebar">' + (p ? icon(p.icon, "s", 1) : "") +
+        "<h2>" + esc(p ? p.name : "Recipes") + "</h2>" +
+        (p && p.skill ? '<div class="skill" title="Skill"><div class="bar"><div class="fill" style="width:' + skill + '%"></div><div class="val">' +
+          Number(p.skill) + (p.max ? " / " + Number(p.max) : "") + "</div></div></div>" : "") +
+        '<span class="count">' + n + " recipes</span></div>" +
+      '<div class="body">' +
+        '<section class="list" aria-label="Recipes">' +
+          '<div class="tools">' +
+            '<label class="visually-hidden" for="search">Search recipes</label>' +
+            '<input id="search" class="search" type="search" placeholder="Search recipes, effects or materials" value="' + esc(state.query) + '" autocomplete="off">' +
+            '<div class="filter"><button id="filterBtn" aria-haspopup="true" aria-expanded="false"' + (state.featuredOnly || state.pricedOnly ? ' class="on"' : "") + '>Filter</button>' +
+              '<div class="menu" id="filterMenu" hidden>' +
+                '<label><input type="checkbox" id="fFeatured"' + (state.featuredOnly ? " checked" : "") + "> Featured only</label>" +
+                '<label><input type="checkbox" id="fPriced"' + (state.pricedOnly ? " checked" : "") + "> With a price</label>" +
+              "</div></div>" +
+          "</div>" +
+          '<div class="recipes" id="recipes"></div>' +
+        "</section>" +
+        '<section class="detail" id="detail" aria-label="Recipe"></section>' +
+      "</div>" +
+      (c.professions.length > 1 ? '<nav class="tabs" role="tablist" aria-label="Professions">' + tabs + "</nav>" : "") + gathering +
     "</main>" +
-    '<footer class="foot"><span>Updated ' + esc(agoText(c.updated || shop.updated || now())) + "</span>" +
-      '<span>Made with Shingle, a crafting sign for World of Warcraft: Forever</span></footer>';
+    '<footer class="foot"><span>Updated ' + esc(agoText(c.updated || now())) + "</span>" +
+      "<span>Made with Shingle, a crafting sign for World of Warcraft: Forever</span></footer>";
 
   drawList();
   drawDetail();
@@ -387,70 +482,71 @@ function drawList() {
     const key = p.name + "/" + cat.name;
     const closed = state.closed[key] && !state.query;
     html += '<div class="drawer"' + (closed ? " data-closed" : "") + '>' +
-      '<button class="plate" data-cat="' + esc(key) + '" aria-expanded="' + !closed + '"><span class="label">' + esc(cat.name) +
-      '</span><span class="count">' + rs.length + "</span></button><ul>" +
-      rs.map(rowHtml).join("") + "</ul></div>";
+      '<button class="plate" data-cat="' + esc(key) + '" aria-expanded="' + !closed + '"><span class="chev" aria-hidden="true">▼</span><span class="label">' + esc(cat.name) +
+      '</span><span class="count">' + rs.length + "</span></button><ul>" + rs.map(rowHtml).join("") + "</ul></div>";
   }
-  box.innerHTML = shown ? html : '<p class="empty">Nothing matches “' + esc(state.query) + '”. Try a shorter word, or clear the search.</p>';
+  box.innerHTML = shown ? html : '<p class="empty">Nothing matches. Try a shorter word, or clear the search and filters.</p>';
 }
 
 function rowHtml(r) {
   let side = "";
-  if (r.cooldownReady) side += r.cooldownReady > now() ? '<span class="chip cd" data-ready="' + Number(r.cooldownReady) + '" data-short>' + esc(untilText(r.cooldownReady).replace("Ready in ", "")) + "</span>"
+  if (r.cooldownReady) side += r.cooldownReady > now()
+    ? '<span class="chip cd" data-ready="' + Number(r.cooldownReady) + '" data-short>' + esc(untilText(r.cooldownReady).replace("Ready in ", "")) + "</span>"
     : '<span class="chip ready">Ready</span>';
-  if (r.price) side += '<span class="chip">' + esc(r.price) + "</span>";
+  if (r.price) side += '<span class="chip price">' + (coins(r.price) || esc(r.price)) + "</span>";
   return '<li><button class="row" data-id="' + Number(r.id) + '" aria-current="' + (r.id === state.recipe) + '">' +
-    '<span class="lvl">' + (Number(r.level) || "") + "</span>" +
-    '<img alt="" loading="lazy" src="' + ICON(r.icon, "medium") + '">' +
-    '<span class="nm ' + q(r.quality) + '">' + esc(r.name) + (r.featured ? '<span class="star" title="Featured">★</span>' : "") + (r.guildOnly ? '<span class="lock" title="Guild only">🔒</span>' : "") + "</span>" +
+    '<span class="lvl">' + (Number(r.level) || "") + "</span>" + icon(r.icon, "s", r.quality, ' data-tip="r:' + Number(r.id) + '"') +
+    '<span class="nm q' + qn(r.quality) + '">' + esc(r.name) + (r.featured ? '<span class="star" title="Featured">★</span>' : "") +
+    (r.guildOnly ? '<span class="lock" title="Guild only">🔒</span>' : "") + "</span>" +
     '<span class="side">' + side + "</span></button></li>";
 }
 
-function findRecipe(id) {
-  for (const cat of currentProf().categories || []) for (const r of cat.recipes) if (r.id === id) return r;
-  return null;
+function effectLines(lines, inTip) {
+  return (lines || []).map(l => {
+    const m = /^(Use:|Equip:|Chance on hit:)\s*(.*)$/.exec(l);
+    if (m) return '<p class="use">' + esc(m[1]) + " " + esc(m[2]) + "</p>";
+    if (/^".*"$/.test(l)) return '<p class="flavor">' + esc(l) + "</p>";
+    if (/^Requires Level \d+$/.test(l)) return inTip ? '<p class="req">' + esc(l) + "</p>" : "";
+    if (/^Requires /.test(l) || /^Classes:/.test(l)) return '<p class="req">' + esc(l) + "</p>";
+    return "<p>" + esc(l) + "</p>";
+  }).join("");
 }
 
 function drawDetail() {
   const box = document.getElementById("detail"), c = currentChar(), p = currentProf();
   const r = state.recipe && findRecipe(state.recipe);
   if (!r) {
-    const n = (p && p.categories || []).reduce((a, cat) => a + cat.recipes.length, 0);
-    box.innerHTML = '<div class="welcome"><h2>' + esc(p ? p.name : "Recipes") + "</h2><p>" + n +
+    box.innerHTML = '<div class="welcome"><h3>' + esc(p ? p.name : "Recipes") + "</h3><p>" + allRecipes(p).length +
       " recipes in this cabinet. Pick one to see what it does, the materials it takes and its price.</p></div>";
     return;
   }
-  const effects = (r.effect || []).map(l => {
-    const m = /^(Use:|Equip:|Chance on hit:)\s*(.*)$/.exec(l);
-    if (m) return '<p class="use">' + esc(m[1]) + " " + esc(m[2]) + "</p>";
-    if (/^".*"$/.test(l)) return '<p class="flavor">' + esc(l) + "</p>";
-    if (/^Requires Level \d+$/.test(l)) return ""; // shown under the name
-    if (/^Requires /.test(l) || /^Classes:/.test(l)) return '<p class="req">' + esc(l) + "</p>";
-    return "<p>" + esc(l) + "</p>";
-  }).join("");
+  const lb = linkBase();
+  const effects = effectLines(r.effect, false);
   const mats = (r.reagents || []).map(x => {
     const it = item(x.item);
-    const link = linkBase() ? linkBase() + "item=" + Number(x.item) : null;
-    const name = '<span class="' + q(it.quality) + '">' + esc(it.name) + "</span>";
-    return '<li class="mat"><span class="slot"><img alt="" loading="lazy" src="' + ICON(it.icon, "medium") + '"><span class="qty">' + Number(x.qty) +
-      '</span></span><span class="mn">' + (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">' + name + "</a>" : name) + "</span></li>";
+    const name = '<span class="q' + qn(it.quality) + '">' + esc(it.name) + "</span>";
+    return '<li class="mat"><span class="slot">' + icon(it.icon, "m", it.quality, ' data-tip="i:' + Number(x.item) + '"') +
+      '<span class="qty">' + Number(x.qty) + '</span></span><span class="mn">' +
+      (lb ? '<a href="' + esc(lb + "item=" + Number(x.item)) + '" target="_blank" rel="noopener" data-tip="i:' + Number(x.item) + '">' + name + "</a>" : name) + "</span></li>";
   }).join("");
   const priceHtml = r.price
-    ? '<div><div class="price">' + esc(r.price) + "<small>" + (r.matsIncluded ? "Materials included" : "Plus your materials") + "</small></div></div>"
+    ? '<div class="cost">' + (coins(r.price) || esc(r.price)) + "<small>" + (r.matsIncluded ? "Materials included" : "Plus your materials") + "</small></div>"
     : '<div class="house">' + esc(c.rule || "Ask the crafter for a price.") + "</div>";
   const timer = r.cooldownReady
     ? '<div><div class="timer' + (r.cooldownReady <= now() ? " ready" : "") + '" data-ready="' + Number(r.cooldownReady) + '">' + esc(untilText(r.cooldownReady)) +
-      '</div><div class="hint" style="margin-top:6px">This recipe has a cooldown</div></div>' : "";
-  const link = linkBase() ? linkBase() + (r.item ? "item=" + Number(r.item) : "spell=" + Number(r.id)) : null;
+      '</div><div class="hint">This recipe has a cooldown</div></div>' : "";
+  const link = lb ? lb + (r.item ? "item=" + Number(r.item) : "spell=" + Number(r.id)) : null;
   box.innerHTML =
     '<button class="back" id="back">‹ All recipes</button>' +
-    '<div class="head"><img alt="" src="' + ICON(r.icon, "large") + '"><div><h2 class="' + q(r.quality) + '">' + esc(r.name) + "</h2>" +
-      '<div class="req">' + (r.level ? "Requires level " + r.level : "No level requirement") + (r.featured ? '<span class="star" title="Featured"> ★ Featured</span>' : "") + "</div></div></div>" +
-    (effects ? '<div class="effects">' + effects + "</div>" : "") +
-    (mats ? '<div class="section"><h3>Materials</h3><ul class="mats">' + mats + "</ul></div>" : "") +
-    '<div class="section"><h3>Price</h3><div class="terms">' + priceHtml + timer + "</div></div>" +
+    '<div class="head">' + icon(r.icon, "l", r.quality, ' data-tip="r:' + Number(r.id) + '"') +
+      '<div><h3 class="q' + qn(r.quality) + '">' + esc(r.name) + "</h3>" +
+      '<div class="req">' + (r.level ? "Requires level " + Number(r.level) : "No level requirement") +
+      (r.featured ? '<span class="tag">★ Featured</span>' : "") + (r.guildOnly ? '<span class="tag">🔒 Guild only</span>' : "") + "</div></div></div>" +
+    (effects ? '<div class="card">' + effects + "</div>" : "") +
+    (mats ? '<div class="section"><h4>Materials</h4><ul class="mats">' + mats + "</ul></div>" : "") +
+    '<div class="section"><h4>Price</h4><div class="terms">' + priceHtml + timer + "</div></div>" +
     (link ? '<p class="more"><a href="' + esc(link) + '" target="_blank" rel="noopener">View on Wowhead</a></p>' : "");
-  document.getElementById("back").onclick = () => { document.getElementById("window").classList.remove("open"); };
+  document.getElementById("back").onclick = () => document.getElementById("window").classList.remove("open");
 }
 
 function select(id, openSheet) {
@@ -458,23 +554,27 @@ function select(id, openSheet) {
   document.querySelectorAll(".row").forEach(b => b.setAttribute("aria-current", String(Number(b.dataset.id) === id)));
   drawDetail();
   saveHash();
+  document.getElementById("detail").scrollTop = 0;
   if (openSheet) {
     const w = document.getElementById("window");
     w.classList.add("open");
     if (matchMedia("(max-width: 760px)").matches) w.scrollIntoView({ block: "start" });
-    document.getElementById("detail").scrollTop = 0;
   }
 }
 
 function wire() {
   const pick = document.getElementById("charPick");
   if (pick) pick.onchange = () => { state.char = Number(pick.value); state.prof = 0; state.recipe = null; render(); saveHash(); };
-  document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
-    state.prof = Number(t.dataset.prof); state.recipe = null; render(); saveHash();
-  });
+  document.querySelectorAll(".tab").forEach(t => t.onclick = () => { state.prof = Number(t.dataset.prof); state.recipe = null; render(); saveHash(); });
   const search = document.getElementById("search");
   search.oninput = () => { state.query = search.value; drawList(); };
-  document.getElementById("featured").onchange = e => { state.featuredOnly = e.target.checked; drawList(); };
+  const btn = document.getElementById("filterBtn"), menu = document.getElementById("filterMenu");
+  btn.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; btn.setAttribute("aria-expanded", String(!menu.hidden)); };
+  menu.onclick = e => e.stopPropagation();
+  document.onclick = () => { if (!menu.hidden) { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); } };
+  const sync = () => { btn.classList.toggle("on", state.featuredOnly || state.pricedOnly); drawList(); };
+  document.getElementById("fFeatured").onchange = e => { state.featuredOnly = e.target.checked; sync(); };
+  document.getElementById("fPriced").onchange = e => { state.pricedOnly = e.target.checked; sync(); };
   const list = document.getElementById("recipes");
   list.onclick = e => {
     const plate = e.target.closest(".plate");
@@ -482,7 +582,7 @@ function wire() {
     const row = e.target.closest(".row");
     if (row) select(Number(row.dataset.id), true);
   };
-  // arrow keys move through the recipes like the game's list
+  // arrow keys move through the recipes, like the game's list
   list.onkeydown = e => {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
     const rows = [...list.querySelectorAll(".row")];
@@ -493,6 +593,40 @@ function wire() {
     next.focus();
     select(Number(next.dataset.id), false);
   };
+}
+
+// ---- item tooltips on hover --------------------------------------------------
+function tipHtml(ref) {
+  const [kind, raw] = ref.split(":"), id = Number(raw);
+  if (kind === "r") {
+    const r = findRecipe(id);
+    if (!r) return "";
+    return '<div class="tn q' + qn(r.quality) + '">' + esc(r.name) + "</div>" +
+      (r.level ? '<p class="req">Requires Level ' + Number(r.level) + "</p>" : "") +
+      effectLines((r.effect || []).filter(l => !/^Requires Level/.test(l)), true) +
+      ((r.reagents || []).length ? '<p class="dim">Reagents: ' + r.reagents.map(x => esc(item(x.item).name) + (x.qty > 1 ? " (" + Number(x.qty) + ")" : "")).join(", ") + "</p>" : "");
+  }
+  const it = item(id);
+  return '<div class="tn q' + qn(it.quality) + '">' + esc(it.name) + '</div><p class="dim">Crafting material</p>';
+}
+if (matchMedia("(hover: hover)").matches) {
+  document.addEventListener("mouseover", e => {
+    const el = e.target.closest && e.target.closest("[data-tip]");
+    if (!el) { tip.hidden = true; return; }
+    const html = tipHtml(el.dataset.tip);
+    if (!html) return;
+    tip.innerHTML = html;
+    tip.hidden = false;
+  });
+  document.addEventListener("mousemove", e => {
+    if (tip.hidden) return;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = e.clientX + 18, y = e.clientY + 18;
+    if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+    if (y + h > innerHeight - 8) y = innerHeight - h - 8;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  });
+  document.addEventListener("scroll", () => { tip.hidden = true; }, true);
 }
 
 // live timers; and fetch fresh data every five minutes while open
