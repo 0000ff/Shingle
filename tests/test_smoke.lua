@@ -107,7 +107,7 @@ ShingleDB = {
   items = { [13510] = { n = "Flask of the Titans", q = 1, icon = 5, fx = { "Use: +1200 health" } } },
   chars = { ["Shadow Cabinet"] = {
     name = "Shadow Cabinet", level = 60, race = "Troll",
-    sign = { show = true, note = "hi", title = "", rule = { guild = "", public = "Free with your mats unless specified" }, ruleSet = true },
+    sign = { show = true, note = "hi", title = "", rule = { guild = "", public = "Free with your mats unless specified. Guild sourced recipes will always be free." }, ruleSet = true },
     offers = { [17635] = { star = true, g = "15", p = "25", mats = "incl" }, [17187] = { star = true }, [2330] = { p = "1", gonly = true } },
     cds = { [17187] = { n = "Transmute: Arcanite", ready = 1 } },
     profs = { Alchemy = { skill = 290, icon = 3, recipes = { [17635] = { n = "Flask of the Titans", o = 1, grp = "tank" } } } },
@@ -117,7 +117,7 @@ Fire("ADDON_LOADED", "Shingle")
 local me = ns.db.chars["Shadow Cabinet"]
 assert(ns.db.v == 2 and not ns.db.opts and not ns.db.guild and ns.db.pos[3] == 10, "db migrated")
 assert(not me.sign and not me.offers and not me.cds and not me.level, "old fields gone")
-assert(me.shop.rule == ns.DEFAULT_RULE and me.shop.note == "hi" and me.shop.show == true, "rule migrated to the new wording")
+assert(me.shop.rule == "Free with your mats unless specified." and me.shop.note == "hi" and me.shop.show == true, "old wording shortened")
 assert(me.prices[17635].price == "15" and me.prices[17635].incl == true, "guild price kept, mats incl kept")
 assert(me.prices[2330].price == "1" and not me.prices[17187], "public price used when no guild price; ticks dropped")
 assert(not ns.db.items[13510].icon, "item icons dropped")

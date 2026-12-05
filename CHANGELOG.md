@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.1
+- New shop page design: black, a classical serif, gold links and headings, one spinning sigil at the top and a
+  spinning gem by each shelf. Recipes without a price no longer repeat the house rule. It stays two columns
+  down to about 700px, so it reads well snapped to half a screen.
+- The default house rule is now just "Free with your mats unless specified." (the longer wording is shortened
+  on the next login).
+- `next/` is a separate working copy of the shop page for trying out changes without touching the live one.
+
 ## 2.1.0
 - `!r` replies: type `!r` in any chat box and shift-click one of your recipes, and it becomes a rundown of the
   materials, your price, any cooldown and a link to the recipe in your shop, ready to send with Enter.

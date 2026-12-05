@@ -3,7 +3,7 @@ local ADDON, ns = ...
 ns = ns or {}
 
 local GetMeta = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
-ns.VERSION = (GetMeta and GetMeta(ADDON, "Version")) or "2.1.0"
+ns.VERSION = (GetMeta and GetMeta(ADDON, "Version")) or "2.1.1"
 ns.COLOR = "ffd9a441" -- warm brass
 
 local interface = (GetBuildInfo and select(4, GetBuildInfo())) or 0

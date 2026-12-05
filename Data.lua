@@ -20,8 +20,9 @@ ns = ns or _G.ShingleNS
 local TS = C_TradeSkillUI
 local function has(f) return type(f) == "function" end
 
-ns.DEFAULT_RULE = "Free with your mats unless specified. Guild sourced recipes will always be free."
-local OLD_RULES = { ["Free with your mats unless specified"] = true }
+ns.DEFAULT_RULE = "Free with your mats unless specified."
+-- earlier default wordings, brought up to date when the addon loads
+local OLD_RULES = { ["Free with your mats unless specified. Guild sourced recipes will always be free."] = true }
 
 -- Professions with nothing to craft: never shown in the shop.
 ns.GATHERING = { Mining = true, Herbalism = true, Skinning = true, Fishing = true }
@@ -78,7 +79,10 @@ function ns.InitDB()
   db.chars = db.chars or {}
   db.items = db.items or {}
   db.spells = db.spells or {}
-  for _, c in pairs(db.chars) do Fill(c) end
+  for _, c in pairs(db.chars) do
+    Fill(c)
+    if OLD_RULES[c.shop.rule] then c.shop.rule = ns.DEFAULT_RULE end
+  end
   ns.db = db
 end
 

@@ -1,5 +1,8 @@
-// Shingle, black edition: draws a crafter's shop (shingle.json from a GitHub gist).
+// Shingle shop page: draws a crafter's shop (shingle.json from a GitHub gist).
 "use strict";
+
+// the sigil and gem live next to this script, whichever page loads it
+const BASE = new URL(".", document.currentScript.src).href;
 
 const ICON = (name, size) => "https://wow.zamimg.com/images/wow/icons/" + (size || "medium") + "/" + name + ".jpg";
 const state = { shop: null, char: 0, prof: 0, recipe: null, query: "" };
@@ -49,6 +52,10 @@ async function load() {
   const params = new URLSearchParams(location.search);
   const gist = params.get("shop") || window.SHINGLE_SHOP;
   const data = params.get("data");
+  if (!gist && !data) {
+    site.innerHTML = '<p class="loading">This is a Shingle shop page. Open it with your shop\'s link, the one the Shingle companion gives you.</p>';
+    return;
+  }
   try {
     let shop;
     if (data && /^[\w.-]+\.json$/.test(data)) {
@@ -86,7 +93,7 @@ function render() {
   document.title = title(c);
   site.innerHTML =
     "<header>" +
-      '<img class="sigil" src="sigil.gif" alt="">' +
+      '<img class="sigil" src="' + BASE + 'sigil.gif" alt="">' +
       (split ? '<div class="owner">' + esc(split[1]) + "</div>" : "") +
       '<h1 aria-label="' + esc(title(c)) + '">' + esc(split ? split[2] : title(c)) + "</h1>" +
       (c.guild ? '<div class="guild">&lt;' + esc(c.guild) + "&gt;</div>" : "") +
@@ -113,7 +120,7 @@ function drawList() {
   const html = p.categories.map((cat, i) => {
     const rows = cat.recipes.filter(matches);
     if (!rows.length) return "";
-    return '<h2 id="cat' + i + '"><img src="gem.gif" alt="">' + esc(cat.name) + "<small>" + rows.length + "</small></h2>" +
+    return '<h2 id="cat' + i + '"><img src="' + BASE + 'gem.gif" alt="">' + esc(cat.name) + "<small>" + rows.length + "</small></h2>" +
       '<table class="list">' + rows.map(r =>
         '<tr data-id="' + r.id + '"' + (r.id === state.recipe ? ' class="on"' : "") + ">" +
           '<td class="i">' + icon(r.icon) + "</td>" +
