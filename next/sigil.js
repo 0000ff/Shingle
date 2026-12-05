@@ -1,14 +1,15 @@
 // Shingle: the emblem at the top of the shop, drawn live by mathematics.
-// Seeds placed at just off the golden angle (2π/φ² + a hair) fall into curling spiral arms.
-// The heart is stirred like a potion, leading and lagging the rim so the arms wind and unwind,
-// while light flows outward along them. Shingle.sigil(canvas) starts it; every frame comes
+// Seeds placed at the golden angle (2π/φ²) sit evenly apart, the way a sunflower packs them.
+// Over each breath the angle leans a hair away, so the seeds drift toward curling arms and
+// settle apart again; the heart is stirred like a potion, and light flows outward. Shingle.sigil(canvas) starts it; every frame comes
 // from the time alone.
 (function () {
   "use strict";
   const PHI = (1 + Math.sqrt(5)) / 2;
   const TAU = Math.PI * 2;
   const GOLDEN = TAU / (PHI * PHI);        // ≈ 137.5077640°, the sunflower's angle
-  const ARMS = 0.0117;                     // just off golden: where the seeds sweep into arms
+  const LEAN = 0.0062;                     // how far each breath leans from golden toward arms
+  const BREATH = 18;                       // seconds per breath
   const N = 300;
 
   // colour from the heart outward: white-gold, gold, leaf green
@@ -62,8 +63,10 @@
     aura.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = aura; ctx.fillRect(0, 0, s, s);
 
-    // the arms curl and uncurl around their most beautiful shape, and the whole head turns
-    const angle = GOLDEN + ARMS + 0.0016 * Math.sin(t * TAU / 14);
+    // each breath starts at golden (seeds apart), leans toward arms, and comes back
+    // (squared, so it lingers with the seeds apart before each breath)
+    const b = 0.5 - 0.5 * Math.cos(t * TAU / BREATH);
+    const angle = GOLDEN + LEAN * b * b;
     const spin = t * 0.12;
     const stir = 0.55 * Math.sin(t * TAU / 11);          // the stirring: the heart swings ahead, then behind
     for (let n = 1; n <= N; n++) {
@@ -73,7 +76,7 @@
       // light flowing outward: a pulse travels from the heart to the rim every few seconds
       const phase = Math.sqrt(f) * 2.2 - t * 0.42;
       const pulse = Math.pow(0.5 + 0.5 * Math.cos(TAU * (phase - Math.floor(phase))), 6);
-      const size = (1.7 + 4.4 * Math.pow(f, 0.55)) * k * (0.9 + 0.3 * pulse);
+      const size = (1.5 + 3.4 * Math.pow(f, 0.55)) * k * (0.9 + 0.3 * pulse);
       ctx.globalAlpha = Math.min(1, 0.3 + 0.6 * pulse);
       ctx.drawImage(sprites[Math.round(f * (SPRITES - 1))], x - size, y - size, size * 2, size * 2);
     }
