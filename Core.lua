@@ -22,15 +22,20 @@ function H.ADDON_LOADED(name)
 end
 
 function H.PLAYER_LOGIN()
+  ns.loginAt = GetTime()
   ns.Me()
   ns.UpdateIdentity()
+  C_Timer.After(10, function() ns.UpdateIdentity() end)   -- the guild often arrives a little later
   ns.UpdateProfessions()
   ns.HookChat()
   -- fill in anything the shop page is still missing (effects, reagent names)
   C_Timer.After(6, ns.Items.EnsureAll)
 end
 
-function H.PLAYER_GUILD_UPDATE() ns.UpdateIdentity() end
+function H.PLAYER_GUILD_UPDATE()
+  -- well after login, a guild update saying "no guild" means you really left
+  ns.UpdateIdentity(GetTime() - (ns.loginAt or 0) > 30)
+end
 function H.SKILL_LINES_CHANGED() ns.UpdateProfessions() end
 
 function H.TRADE_SKILL_SHOW()

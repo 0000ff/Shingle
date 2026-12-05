@@ -110,20 +110,22 @@ function ns.Changed(c, quiet)
   if ns.UI and not quiet then ns.UI.Refresh() end
 end
 
-function ns.UpdateIdentity()
+-- The guild is only ever recorded, never cleared on a blank reading: WoW says "not in a guild"
+-- while it is still loading the guild at login, and again once it has unloaded it at logout.
+-- canClear: this is a real guild change (you left), not one of those moments.
+function ns.UpdateIdentity(canClear)
   local c = ns.Me()
   if not c then return end
   local className, classFile = UnitClass("player")
   c.class = ns.Str(className) or c.class
   c.classFile = ns.Str(classFile) or c.classFile
-  if IsInGuild then
-    local ok, inGuild = pcall(IsInGuild)
-    if ok and inGuild == true then
-      local g = ns.Str((GetGuildInfo("player")))
-      if g and g ~= "" then c.guild = g end
-    elseif ok and inGuild == false then
-      c.guild = nil
-    end
+  if not IsInGuild then return end
+  local ok, inGuild = pcall(IsInGuild)
+  if ok and inGuild == true then
+    local g = ns.Str((GetGuildInfo("player")))
+    if g and g ~= "" then c.guild = g end
+  elseif ok and inGuild == false and canClear then
+    c.guild = nil
   end
 end
 

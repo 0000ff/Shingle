@@ -2,7 +2,7 @@
 ## Title: Shingle
 ## Notes: Your crafting shop on the web: every recipe you know, what it does, its materials and your price, kept up to date by the Shingle companion.
 ## Author: Shingle
-## Version: 2.1.1
+## Version: 2.1.3
 ## Category: Professions
 ## IconTexture: Interface\Icons\Trade_Alchemy
 ## SavedVariables: ShingleDB

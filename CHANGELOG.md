@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.3
+- Fixed: your guild could vanish from the shop. WoW reports "no guild" while logging out, and the addon
+  took that at its word. Now a guild is only cleared when you actually leave one.
+
 ## 2.1.2
 - The emblem at the top of the shop is drawn live by mathematics: a seed head at the golden angle,
   turning steadily, its seeds flowing out from the heart forever. It replaces the spinning sigil.

@@ -207,7 +207,15 @@ ns.UI.Toggle("Alchemy")
 SlashCmdList.SHINGLE("help")
 SlashCmdList.SHINGLE("update")
 assert(RELOADED, "update reloads")
+-- the guild survives WoW saying "no guild" at logout, but a real leave clears it
+IsInGuild = function() return false end
 Fire("PLAYER_LOGOUT")
+assert(me.guild == "Cabal", "logout kept the guild")
+Fire("PLAYER_GUILD_UPDATE")
+assert(me.guild == "Cabal", "an early blank guild update kept it")
+CLOCK = CLOCK + 60
+Fire("PLAYER_GUILD_UPDATE")
+assert(me.guild == nil, "leaving the guild cleared it")
 
 for _, line in ipairs(printed) do
   if line:find("error") then realPrint("ADDON ERROR: " .. line); os.exit(1) end
