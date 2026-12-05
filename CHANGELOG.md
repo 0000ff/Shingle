@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0
+- Shop page: a hand-drawn shop sign (wrought-iron bracket, chains, carved board with gold inlay, an alembic
+  medallion with laurel, scrollwork, and two little bottles that sway); the guild shows as <Guild>.
+- Cooldowns are no longer shown, on the page or on the Discord sign.
+- Companion (Windows): set up once, then it runs with no window and starts with Windows, so the shop updates
+  whenever WoW saves. A new version takes over from the old one by itself. --stop and --uninstall to stop it.
+
 ## 1.5.0
 - Shop page redesigned as an apothecary: the shop's name on a hanging sign, the house rule on a brass plaque,
   cooldown pills, drawers for categories, and each recipe shown as an inked parchment label (ingredients list,

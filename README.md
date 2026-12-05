@@ -43,7 +43,7 @@ Addons can't reach the internet. WoW saves addon data to disk when you log out o
    - **Everyone:** shows public prices only, and hides guild-only recipes.
 
    You can add more channels, for example one guild channel and one public trade channel.
-3. **Leave it running** (minimized). Your post updates whenever WoW saves. For an update without logging out, click **Save for Discord** in the Shingle window.
+3. **Let it run in the background.** At the end of setup on Windows, it offers to run with no window and start with Windows. Say yes, and from then on your shop and post update whenever WoW saves (when you log out, or click **Save for Discord**) without you doing anything. Double-click it again to change settings; run it with `--uninstall` to stop it for good. What it does is written to `companion.log` next to its settings.
 
 Each sign starts with a header card: your class colour and icon, your house rule (new signs start with *"Free with your mats unless specified"*), your professions and live cooldown countdowns. Then comes one card per category, matching your profession window's categories (Elixirs, Potions, Draughts and so on) in the same order. You can switch to headings by role (Tanking, Spellcasting...) in Settings. Each card lists the recipes you ticked **Post** in two short lines: the level it needs, the name (linked to Wowhead), a short effect and a price if you set one, then the materials it takes. Long signs run over several messages, which are all edited in place.
 

@@ -28,13 +28,16 @@ type Target struct {
 func (t Target) IsWeb() bool { return t.Type == "web" }
 
 type Config struct {
-	WoWPath     string   `json:"wowPath,omitempty"`
-	LinkBase    string   `json:"linkBase"`
-	PollSeconds int      `json:"pollSeconds,omitempty"`
-	ShopBase    string   `json:"shopBase,omitempty"`   // the shop page, e.g. https://you.github.io/Shingle/
-	WebOffered  bool     `json:"webOffered,omitempty"` // asked once whether to set up the web shop
-	WebGuild    bool     `json:"webGuild,omitempty"`   // web shop moved to guild prices (1.4.1)
-	Targets     []Target `json:"targets"`
+	WoWPath     string `json:"wowPath,omitempty"`
+	LinkBase    string `json:"linkBase"`
+	PollSeconds int    `json:"pollSeconds,omitempty"`
+	ShopBase    string `json:"shopBase,omitempty"`   // the shop page, e.g. https://you.github.io/Shingle/
+	WebOffered  bool   `json:"webOffered,omitempty"` // asked once whether to set up the web shop
+	WebGuild    bool   `json:"webGuild,omitempty"`   // web shop moved to guild prices (1.4.1)
+	// Windows: run with no window and start with Windows
+	Background      bool     `json:"background,omitempty"`
+	BackgroundAsked bool     `json:"backgroundAsked,omitempty"`
+	Targets         []Target `json:"targets"`
 
 	path string
 }

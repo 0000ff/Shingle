@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -149,11 +150,11 @@ func TestRender(t *testing.T) {
 	}
 	p, g := allJSON(pub), allJSON(guild)
 	for _, want := range []string{
-		"Free with your mats unless specified", "<t:1796410920:R>", "Mithril to Truesilver · **ready**",
+		"Free with your mats unless specified",
 		"classicon_mage", "⚗️ Flasks", "⚗️ Other",
 		"`50` **[Flask of the Titans](https://www.wowhead.com/forever/item=13510)** — +1200 max health · 2 hours  `25g`",
 		"↳ *30 Gromsblood · 10 Stonescale Oil · 1 Black Lotus · 1 item 8925*",
-		"`--` **[Transmute: Arcanite](https://www.wowhead.com/forever/item=12360)** — ⏳ <t:1796410920:R>  `tip`",
+		"`--` **[Transmute: Arcanite](https://www.wowhead.com/forever/item=12360)**  `tip`",
 	} {
 		if !strings.Contains(p, want) {
 			t.Errorf("public sign missing %s", want)
@@ -345,14 +346,6 @@ func TestSync(t *testing.T) {
 	}
 	if edits != 1 { // only the public post shows the public price
 		t.Errorf("edits: %v", fake.calls[before:])
-	}
-
-	// a cooldown comes ready: re-render flips it
-	s.now = func() int64 { return 1796410921 }
-	before = len(fake.calls)
-	s.Sync(db)
-	if len(fake.calls) == before {
-		t.Error("cooldown turning ready should update the post")
 	}
 
 	// someone deleted a post in Discord: it comes back
@@ -662,5 +655,37 @@ func TestTokenWithoutGistScope(t *testing.T) {
 	s.Sync(db)
 	if s.TokenProblem() || cfg.Targets[0].GistID == "" {
 		t.Error("new token should publish")
+	}
+}
+
+func TestControl(t *testing.T) {
+	l := claimInstance()
+	if l == nil {
+		t.Skip("control port busy")
+	}
+	defer l.Close()
+	if claimInstance() != nil {
+		t.Fatal("second copy got the control line")
+	}
+	quit := make(chan int, 1)
+	exitFn = func(code int) { quit <- code }
+	defer func() { exitFn = os.Exit }()
+	go serveControl(l, func(string, ...any) {})
+	if v, err := control("version"); err != nil || v != Version {
+		t.Fatalf("version: %q %v", v, err)
+	}
+	if v, _ := control("quit"); v != "bye" {
+		t.Fatalf("quit: %q", v)
+	}
+	select {
+	case <-quit:
+	case <-time.After(2 * time.Second):
+		t.Fatal("didn't stop")
+	}
+	dir := t.TempDir()
+	p, w := logTo(dir)
+	fmt.Fprintln(w, "hello")
+	if data, _ := os.ReadFile(p); !strings.Contains(string(data), "hello") {
+		t.Error("log file")
 	}
 }

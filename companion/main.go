@@ -1,9 +1,9 @@
-// Shingle companion: keeps a Discord post of your crafting sign up to date.
+// Shingle companion: keeps your web shop and Discord sign up to date.
 //
 // It reads what the Shingle addon saves (WTF/Account/*/SavedVariables/Shingle.lua)
-// and edits one message per character through a Discord webhook whenever WoW
-// saves: when you log out, or press "Save for Discord" in game. Cooldowns use
-// Discord's <t:...:R> timestamps, which count down live in the channel.
+// and publishes it whenever WoW saves: when you log out, or press "Save for
+// Discord" in game. On Windows it sets itself up once, then runs with no window
+// and starts with Windows, so updating the shop takes nothing but playing.
 package main
 
 import (
@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -19,13 +20,22 @@ import (
 	"time"
 )
 
-var Version = "1.5.0"
+var Version = "1.6.0"
+
+var logOut io.Writer = os.Stdout
 
 func logf(format string, a ...any) {
-	fmt.Printf("%s  %s\n", time.Now().Format("15:04:05"), fmt.Sprintf(format, a...))
+	fmt.Fprintf(logOut, "%s  %s\n", time.Now().Format("2006-01-02 15:04:05"), fmt.Sprintf(format, a...))
 }
 
+// background mode: no window, so nothing to show and nobody to ask
+var background bool
+
 func fatal(format string, a ...any) {
+	if background {
+		logf(format, a...)
+		os.Exit(1)
+	}
 	fmt.Fprintf(os.Stderr, "\n"+format+"\n", a...)
 	pause()
 	os.Exit(1)
@@ -41,9 +51,15 @@ func pause() {
 	}
 }
 
-var in = bufio.NewReader(os.Stdin)
+var in *bufio.Reader
 
 func ask(prompt string) string {
+	if background {
+		return ""
+	}
+	if in == nil {
+		in = bufio.NewReader(os.Stdin)
+	}
 	fmt.Print(prompt)
 	s, _ := in.ReadString('\n')
 	return strings.TrimSpace(s)
@@ -240,15 +256,61 @@ func main() {
 		remove     = flag.Bool("remove", false, "delete every message this program posted")
 		version    = flag.Bool("version", false, "print the version")
 		exportShop = flag.String("export-shop", "", "write the web shop's data (shingle.json) to this file and exit")
+		stopFlag   = flag.Bool("stop", false, "stop the copy running in the background")
+		uninstall  = flag.Bool("uninstall", false, "stop the background copy and don't start with Windows any more")
 	)
+	flag.BoolVar(&background, "background", false, "run with no window (used when starting with Windows)")
 	flag.BoolVar(&noPause, "no-pause", false, "don't wait for Enter on errors (Windows)")
 	flag.Parse()
+	if !background {
+		attachConsole()
+	}
 	if *version {
 		fmt.Println("Shingle companion " + Version)
 		return
 	}
+	exe, _ := os.Executable()
 
-	fmt.Println("Shingle companion " + Version + " - your crafting sign on Discord")
+	if *stopFlag || *uninstall {
+		if stopRunning() {
+			fmt.Println("Stopped the Shingle companion running in the background.")
+		} else {
+			fmt.Println("No Shingle companion was running.")
+		}
+		if *uninstall {
+			_ = removeAutostart()
+			fmt.Println("It won't start with Windows any more.")
+		}
+		pause()
+		return
+	}
+
+	// one copy at a time
+	ctl := claimInstance()
+	if ctl == nil {
+		if background {
+			return // already running
+		}
+		running, _ := control("version")
+		if running != Version {
+			fmt.Printf("Updating the Shingle companion running in the background (%s to %s)...\n", running, Version)
+			stopRunning()
+		} else {
+			fmt.Println("Shingle is already running in the background and keeping your shop up to date.")
+			if a := strings.ToLower(ask("Press Enter to close, or type setup to change its settings: ")); a != "setup" {
+				return
+			}
+			stopRunning()
+			*doSetup = true
+		}
+		if ctl = claimInstance(); ctl == nil {
+			fatal("Another copy of the Shingle companion is still running. Close it and try again.")
+		}
+	}
+
+	if !background {
+		fmt.Println("Shingle companion " + Version + " - your crafting shop, kept up to date")
+	}
 	path := *configPath
 	if path == "" {
 		path = defaultConfigPath()
@@ -256,6 +318,15 @@ func main() {
 	cfg, err := LoadConfig(path)
 	if err != nil {
 		fatal("Couldn't read settings %s: %v", path, err)
+	}
+	logPath := filepath.Join(filepath.Dir(path), "companion.log")
+	if background {
+		logPath, logOut = logTo(filepath.Dir(path))
+		if len(cfg.Targets) == 0 {
+			fatal("Not set up yet: start the Shingle companion by double-clicking it.")
+		}
+		go serveControl(ctl, logf)
+		logf("Shingle companion %s started in the background.", Version)
 	}
 	if *wowPath != "" {
 		cfg.WoWPath = *wowPath
@@ -271,7 +342,9 @@ func main() {
 		cfg.WoWPath = p
 		_ = cfg.Save()
 	}
-	fmt.Println("WoW: Forever at " + forever)
+	if !background {
+		fmt.Println("WoW: Forever at " + forever)
+	}
 
 	// 1.4.0 set the web shop up with public prices; it's for guildmates, so it shows guild prices
 	if !cfg.WebGuild {
@@ -290,7 +363,9 @@ func main() {
 		fmt.Println("then log out (or click \"Save for Discord\" in the Shingle window). I'll keep watching.")
 	} else {
 		for _, f := range files {
-			fmt.Println("Reading account " + accountOf(f))
+			if !background {
+				fmt.Println("Reading account " + accountOf(f))
+			}
 		}
 	}
 
@@ -361,7 +436,7 @@ func main() {
 	for _, t := range cfg.Targets {
 		hasWeb = hasWeb || t.IsWeb()
 	}
-	if !hasWeb && !cfg.WebOffered && !*once && !*remove {
+	if !hasWeb && !cfg.WebOffered && !*once && !*remove && !background {
 		cfg.WebOffered = true
 		_ = cfg.Save()
 		fmt.Println("\nNew: a web shop, a page like your profession window that your Discord sign links to.")
@@ -409,7 +484,7 @@ func main() {
 
 	runOnce()
 	// the web shop's token can't make gists: offer to fix it right here
-	if syncer.TokenProblem() {
+	if syncer.TokenProblem() && !background {
 		fmt.Println()
 		fmt.Println(TokenHelp)
 		if tok, _ := askToken(); tok != "" {
@@ -438,9 +513,42 @@ func main() {
 	if *once {
 		return
 	}
-	fmt.Println()
-	logf("Watching for changes. Your Discord post updates when WoW saves (log out, or \"Save for Discord\").")
-	logf("Leave this window open (minimise it). Ctrl+C to stop.")
+
+	// Windows: hand over to a copy with no window that starts with Windows
+	if backgroundSupported && !background {
+		if !cfg.BackgroundAsked {
+			cfg.BackgroundAsked = true
+			fmt.Println()
+			fmt.Println("I can run quietly in the background from now on: no window, and starting with Windows,")
+			fmt.Println("so your shop updates every time WoW saves without you doing anything.")
+			cfg.Background = !strings.HasPrefix(strings.ToLower(ask("Run in the background? Y/n: ")), "n")
+			_ = cfg.Save()
+		}
+		if cfg.Background {
+			if err := installAutostart(exe); err != nil {
+				fmt.Println("Couldn't set it to start with Windows: " + err.Error())
+			}
+			ctl.Close()
+			if err := spawnBackground(exe); err != nil {
+				fatal("Couldn't start in the background: %v", err)
+			}
+			fmt.Println()
+			fmt.Println("Done. Shingle is now running in the background and starts with Windows.")
+			fmt.Println("Your shop updates whenever WoW saves (when you log out, or click \"Save for Discord\").")
+			fmt.Println("What it's doing is written to " + logPath)
+			fmt.Println("(Double-click it again any time to change settings; run it with --uninstall to stop it for good.)")
+			pause()
+			return
+		}
+	}
+
+	if background {
+		logf("Watching for WoW to save.")
+	} else {
+		fmt.Println()
+		logf("Watching for changes. Your shop updates when WoW saves (log out, or \"Save for Discord\").")
+		logf("Leave this window open (minimise it). Ctrl+C to stop.")
+	}
 
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt)
@@ -449,7 +557,7 @@ func main() {
 	for {
 		select {
 		case <-stop:
-			fmt.Println("\nStopped.")
+			logf("Stopped.")
 			return
 		case <-tick.C:
 			runOnce()

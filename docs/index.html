@@ -58,51 +58,29 @@ button { font: inherit; color: inherit; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .shop { max-width: 1160px; margin: 0 auto; padding: 0 24px 40px; }
 
-/* ---- the shingle: a sign hung over the door --------------------------------- */
-.signpost { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 34px; }
-.bracket { position: absolute; top: 0; left: 50%; width: min(620px, 86%); height: 10px; transform: translateX(-50%);
-  background: linear-gradient(180deg, #4a4038, #1d1915); border-radius: 0 0 4px 4px; box-shadow: 0 2px 4px rgba(0,0,0,.6); }
-.board {
-  position: relative; margin-top: 30px; padding: 22px 46px 20px; text-align: center; min-width: min(560px, 92%);
-  background:
-    repeating-linear-gradient(178deg, rgba(0,0,0,.10) 0 2px, transparent 2px 7px),
-    linear-gradient(180deg, #6a4a32, #4a3222 60%, #3d2a1c);
-  border-radius: 10px;
-  box-shadow: inset 0 0 0 3px #2a1c12, inset 0 0 0 5px rgba(217,181,106,.55), inset 0 2px 0 7px rgba(255,220,170,.06),
-    0 18px 30px rgba(0,0,0,.6);
-}
-/* chains from the bracket to the board */
-.board::before, .board::after {
-  content: ""; position: absolute; top: -32px; width: 6px; height: 32px;
-  background: repeating-linear-gradient(180deg, #8c7a62 0 5px, #3a3128 5px 7px);
-  border-radius: 3px; box-shadow: 0 0 2px rgba(0,0,0,.6);
-}
-.board::before { left: 18%; } .board::after { right: 18%; }
-.board h1 {
-  margin: 0; font: 400 clamp(30px, 5.2vw, 54px)/1.05 var(--serif); letter-spacing: .01em;
-  background: linear-gradient(180deg, #fff1c4 0%, #e9c675 45%, #a8792f 100%);
+/* ---- the shingle: a sign hung over the door ---------------------------------- */
+.signpost { position: relative; max-width: 940px; margin: 0 auto; padding-top: 14px; container-type: inline-size; }
+.signpost svg { display: block; width: 100%; height: auto; overflow: visible; }
+.lettering { position: absolute; left: 20.5%; right: 20.5%; top: 44%; height: 22%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.lettering h1 {
+  margin: 0; white-space: nowrap; font: 400 5.6cqw/1.02 var(--serif); letter-spacing: .01em;
+  background: linear-gradient(180deg, #fff6d6 0%, #f1d38c 38%, #c99a45 62%, #f0d58f 80%, #a67a33 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 2px 0 rgba(0,0,0,.65));
+  filter: drop-shadow(0 1px 0 rgba(255,235,190,.25)) drop-shadow(0 -1px 0 rgba(0,0,0,.7)) drop-shadow(0 3px 2px rgba(0,0,0,.55));
 }
-.board .crafter { margin: 6px 0 0; font: 400 16px var(--caps); color: #e8d2a5; letter-spacing: .04em; }
-.board .crafter span { color: #f3d999; }
-.board select { margin-left: 8px; background: rgba(0,0,0,.35); color: var(--text); border: 1px solid var(--gold-lo); border-radius: 4px; font: 14px var(--sans); padding: 1px 4px; }
-
+.lettering .guild { margin: .9cqw 0 0; font: 400 2.2cqw var(--caps); color: #e8cf98; letter-spacing: .06em; text-shadow: 0 -1px 0 rgba(0,0,0,.7), 0 1px 0 rgba(255,230,180,.15); }
+.lettering .guild span { color: #f3d999; }
+.lettering select { margin-left: 8px; background: rgba(0,0,0,.4); color: var(--text); border: 1px solid var(--gold-lo); border-radius: 4px; font: 14px var(--sans); padding: 1px 4px; }
+.sway { transform-box: view-box; animation: sway 5.5s ease-in-out infinite; transform-origin: 0 0; }
+.sway.late { animation-delay: -2.3s; animation-duration: 6.2s; }
+@keyframes sway { 0%, 100% { transform: rotate(3deg); } 50% { transform: rotate(-3deg); } }
 .plaque {
-  margin: 18px auto 0; max-width: 60ch; padding: 10px 22px; text-align: center;
+  margin: 6px auto 0; max-width: 60ch; padding: 10px 22px; text-align: center;
   font: italic 400 19px/1.4 var(--serif); color: #2e2112;
   background: linear-gradient(180deg, #e8c983, #c79e55 55%, #b08440);
   border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255,245,215,.7), inset 0 -1px 0 rgba(0,0,0,.25), 0 0 0 1px #6f5226, 0 6px 14px rgba(0,0,0,.45);
 }
 .note { margin: 10px auto 0; max-width: 60ch; text-align: center; color: var(--muted); font-size: 15px; }
-.timers { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 16px 0 0; padding: 0; list-style: none; }
-.timers li {
-  display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 8px; border-radius: 20px; font-size: 14.5px;
-  background: rgba(0,0,0,.35); border: 1px solid rgba(217,181,106,.25);
-}
-.timers img { width: 22px; height: 22px; border-radius: 50%; box-shadow: 0 0 0 1px #000; }
-.timers .when { color: var(--ember); }
-.timers .when.ready { color: var(--sage); }
 
 /* ---- the cabinet --------------------------------------------------------------- */
 .cabinet {
@@ -268,8 +246,7 @@ button { font: inherit; color: inherit; }
 
 @media (max-width: 760px) {
   .shop { padding: 0 10px 24px; }
-  .board { padding: 18px 20px 16px; }
-  .board::before { left: 12%; } .board::after { right: 12%; }
+  .lettering .guild { font-size: 3cqw; }
   .cabinet { height: 82vh; }
   .titlebar { flex-wrap: wrap; gap: 10px; }
   .skill { order: 3; flex-basis: 100%; max-width: none; margin-left: 0; }
@@ -344,6 +321,160 @@ function coins(text) {
     return '<span class="coin ' + m[2].toLowerCase() + '">' + esc(m[1]) + "</span>";
   }).join("") + "</span>";
 }
+const SIGN_SVG = `<svg viewBox="0 -44 1000 474" role="img" aria-label="Shop sign">
+  <defs>
+    <linearGradient id="iron" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b524a"/><stop offset=".5" stop-color="#2d2723"/><stop offset="1" stop-color="#161210"/></linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7a5236"/><stop offset=".45" stop-color="#5a3a25"/><stop offset="1" stop-color="#3b2516"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff2c4"/><stop offset=".35" stop-color="#e8c475"/><stop offset=".7" stop-color="#b8873a"/><stop offset="1" stop-color="#e9c57a"/>
+    </linearGradient>
+    <radialGradient id="enamel" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#2f5a4d"/><stop offset=".7" stop-color="#173229"/><stop offset="1" stop-color="#0c1c17"/></radialGradient>
+    <radialGradient id="glassG" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#b8ffc9"/><stop offset=".45" stop-color="#2fbf5b"/><stop offset="1" stop-color="#0f5a28"/></radialGradient>
+    <radialGradient id="glassP" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#f1d2ff"/><stop offset=".45" stop-color="#a24ee0"/><stop offset="1" stop-color="#4a1a73"/></radialGradient>
+    <radialGradient id="vignette" cx=".5" cy=".5" r=".62"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.18" numOctaves="3" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.10  0 0 0 0 0.06  0 0 0 0 0.03  0 0 0 1.9 -0.62"/>
+    </filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#000" flood-opacity=".6"/></filter>
+    <filter id="emboss" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="1.2" stdDeviation=".4" flood-color="#000" flood-opacity=".75"/></filter>
+    <path id="board" d="M150 120 H420 C440 120 452 104 470 96 H530 C548 104 560 120 580 120 H850
+      A30 30 0 0 0 880 150 V318 A30 30 0 0 0 850 348 H575 C548 348 528 368 500 376 C472 368 452 348 425 348 H150
+      A30 30 0 0 0 120 318 V150 A30 30 0 0 0 150 120 Z"/>
+    <clipPath id="boardClip"><use href="#board"/></clipPath>
+    <!-- one gilded scroll, mirrored for the other side -->
+    <g id="scroll">
+      <path d="M318 300 C 290 300 276 290 262 276 C 250 264 236 262 228 270 C 220 278 226 290 238 290 C 246 290 250 282 244 277" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M318 300 C 300 306 288 318 276 318 C 266 318 262 310 268 306" fill="none" stroke="url(#gold)" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="324" cy="300" r="3.2" fill="url(#gold)"/>
+    </g>
+    <g id="curl">
+      <path d="M0 0 C -26 0 -44 -10 -50 -28 C -55 -44 -42 -56 -28 -52 C -16 -48 -16 -34 -26 -32 C -32 -31 -34 -38 -30 -40" fill="none" stroke="url(#iron)" stroke-width="7" stroke-linecap="round"/>
+      <path d="M-18 0 C -30 10 -34 24 -26 32 C -20 38 -12 34 -14 28" fill="none" stroke="url(#iron)" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <!-- wrought-iron bracket -->
+  <g filter="url(#soft)">
+    <rect x="120" y="22" width="760" height="11" rx="5" fill="url(#iron)"/>
+    <use href="#curl" transform="translate(126 28)"/>
+    <use href="#curl" transform="translate(874 28) scale(-1 1)"/>
+    <path d="M500 4 L510 20 L500 34 L490 20 Z" fill="url(#iron)"/>
+    <circle cx="500" cy="20" r="3" fill="#8a7a66"/>
+    <path d="M440 33 C 460 52 540 52 560 33" fill="none" stroke="url(#iron)" stroke-width="5"/>
+    <g id="chains"></g>
+  </g>
+
+  <!-- the board -->
+  <g filter="url(#soft)">
+    <use href="#board" fill="url(#wood)"/>
+    <g clip-path="url(#boardClip)">
+      <rect x="100" y="80" width="800" height="320" filter="url(#grain)" opacity=".9"/>
+      <rect x="100" y="80" width="800" height="40" fill="rgba(255,225,180,.07)"/>
+      <rect x="100" y="80" width="800" height="320" fill="url(#vignette)"/>
+    </g>
+    <use href="#board" fill="none" stroke="#24160d" stroke-width="7"/>
+    <use href="#board" fill="none" stroke="rgba(255,215,160,.16)" stroke-width="2" transform="translate(500 236) scale(.985 .975) translate(-500 -236)"/>
+    <!-- gold inlay: a line and a fine line inside it -->
+    <use href="#board" fill="none" stroke="url(#gold)" stroke-width="3.2" transform="translate(500 236) scale(.945 .885) translate(-500 -236)" filter="url(#emboss)"/>
+    <use href="#board" fill="none" stroke="url(#gold)" stroke-width="1.2" opacity=".85" transform="translate(500 236) scale(.925 .845) translate(-500 -236)"/>
+    <!-- corner rosettes -->
+    <g fill="url(#gold)" filter="url(#emboss)">
+      <g transform="translate(170 168)"><circle r="5"/><circle r="9" fill="none" stroke="url(#gold)" stroke-width="1.5"/></g>
+      <g transform="translate(830 168)"><circle r="5"/><circle r="9" fill="none" stroke="url(#gold)" stroke-width="1.5"/></g>
+      <g transform="translate(170 300)"><circle r="5"/><circle r="9" fill="none" stroke="url(#gold)" stroke-width="1.5"/></g>
+      <g transform="translate(830 300)"><circle r="5"/><circle r="9" fill="none" stroke="url(#gold)" stroke-width="1.5"/></g>
+    </g>
+    <!-- flourishes either side of the lettering's foot -->
+    <g filter="url(#emboss)">
+      <use href="#scroll" transform="translate(0 10)"/>
+      <use href="#scroll" transform="translate(1000 10) scale(-1 1)"/>
+      <path d="M340 310 H480 M520 310 H660" stroke="#d8b268" stroke-width="1.6"/>
+      <path d="M500 302 L508 310 L500 318 L492 310 Z" fill="url(#gold)"/>
+    </g>
+  </g>
+
+  <!-- laurel either side of the medallion, and eye bolts where the chains meet the board -->
+  <g id="laurel" filter="url(#emboss)"></g>
+  <g fill="none" stroke="url(#gold)" stroke-width="2.4">
+    <circle cx="250" cy="124" r="5"/><circle cx="750" cy="124" r="5"/>
+  </g>
+
+  <!-- the medallion: a flask on green enamel -->
+  <g filter="url(#soft)">
+    <circle cx="500" cy="104" r="50" fill="url(#enamel)" stroke="#24160d" stroke-width="6"/>
+    <circle cx="500" cy="104" r="46" fill="none" stroke="url(#gold)" stroke-width="4"/>
+    <circle cx="500" cy="104" r="38" fill="none" stroke="url(#gold)" stroke-width="1" stroke-dasharray="2 4"/>
+    <g fill="none" stroke="url(#gold)" stroke-width="3" stroke-linejoin="round" filter="url(#emboss)">
+      <path d="M492 74 H508 M494 74 V92 C 480 97 472 108 474 120 C 477 134 490 140 500 140 C 510 140 523 134 526 120 C 528 108 520 97 506 92 V74"/>
+      <path d="M477 116 C 488 112 512 120 523 114" stroke-width="2"/>
+    </g>
+    <g fill="url(#gold)"><circle cx="493" cy="126" r="3"/><circle cx="505" cy="131" r="2.2"/><circle cx="508" cy="122" r="1.6"/><circle cx="498" cy="64" r="1.6" opacity=".8"/><circle cx="503" cy="57" r="1.2" opacity=".6"/></g>
+  </g>
+
+  <!-- two little bottles hung from the board -->
+  <g id="bottles" class="bottles">
+    <g transform="translate(205 348)"><g class="sway">
+      <path d="M0 0 V22" stroke="#c9b28a" stroke-width="1.2"/>
+      <path d="M-4 22 H4 V30 C 10 33 13 39 13 45 C 13 54 7 60 0 60 C -7 60 -13 54 -13 45 C -13 39 -10 33 -4 30 Z" fill="url(#glassG)" stroke="#0b2a14" stroke-width="1.5"/>
+      <rect x="-5" y="18" width="10" height="6" rx="1.5" fill="#8a5a2c" stroke="#3a2412"/>
+      <path d="M-7 42 C -7 38 -4 35 -2 34" stroke="rgba(255,255,255,.7)" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </g></g>
+    <g transform="translate(795 348)"><g class="sway late">
+      <path d="M0 0 V14" stroke="#c9b28a" stroke-width="1.2"/>
+      <path d="M-4 14 H4 V26 L 12 52 C 13 56 10 60 6 60 H-6 C -10 60 -13 56 -12 52 L -4 26 Z" fill="url(#glassP)" stroke="#2a0d40" stroke-width="1.5"/>
+      <rect x="-5" y="10" width="10" height="6" rx="1.5" fill="#8a5a2c" stroke="#3a2412"/>
+      <path d="M-5 40 L -2 31" stroke="rgba(255,255,255,.7)" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </g></g>
+  </g>
+</svg>`;
+
+// the sign's ironwork chains and laurel, drawn once it's on the page
+function buildSign() {
+// chain links from the bracket to the board
+const g = document.getElementById("chains");
+for (const x of [250, 750]) {
+  let s = "";
+  for (let y = 36, i = 0; y < 118; y += 9, i++) {
+    s += i % 2 ? `<rect x="${x-1.6}" y="${y-5}" width="3.2" height="10" rx="1.6" fill="#7d6e5c"/>`
+               : `<ellipse cx="${x}" cy="${y}" rx="4.2" ry="6.5" fill="none" stroke="#8c7c68" stroke-width="2.4"/>`;
+  }
+  g.insertAdjacentHTML("beforeend", s);
+}
+// laurel: a sprig either side of the medallion, leaves alternating along the stem
+const laurel = document.getElementById("laurel");
+let leaves = "";
+for (const side of [-1, 1]) {
+  const P0 = [500 + side * 52, 146], P1 = [500 + side * 92, 140], P2 = [500 + side * 140, 156];
+  const at = t => [(1-t)*(1-t)*P0[0] + 2*(1-t)*t*P1[0] + t*t*P2[0], (1-t)*(1-t)*P0[1] + 2*(1-t)*t*P1[1] + t*t*P2[1]];
+  leaves += `<path d="M${P0} Q ${P1} ${P2}" fill="none" stroke="url(#gold)" stroke-width="1.5"/>`;
+  for (let i = 1; i <= 7; i++) {
+    const t = i / 8, [x, y] = at(t), [x2, y2] = at(t + .01);
+    const dir = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI;
+    const k = i % 2 ? 1 : -1;
+    const a = dir + k * 38, r = a * Math.PI / 180;
+    const cx = x + Math.cos(r) * 6, cy = y + Math.sin(r) * 6;
+    leaves += `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="6.5" ry="2.4" fill="url(#gold)" transform="rotate(${a.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`;
+  }
+  const [ex, ey] = at(1);
+  leaves += `<circle cx="${ex + side * 4}" cy="${ey + 1}" r="2.6" fill="url(#gold)"/>`;
+}
+laurel.innerHTML = leaves;
+
+}
+// shrink the lettering until the shop's name fits on the board
+function fitSign() {
+  const h = document.querySelector(".lettering h1");
+  if (!h) return;
+  const box = h.parentElement;
+  h.style.fontSize = "";
+  let size = parseFloat(getComputedStyle(h).fontSize);
+  while (h.scrollWidth > box.clientWidth && size > 11) { size -= 1; h.style.fontSize = size + "px"; }
+}
+addEventListener("resize", fitSign);
+
 // the shop's name: what the crafter set, or "<name>'s Apothecary" / "Workshop"
 function shopTitle(c) {
   if (c.title) return c.title;
@@ -430,26 +561,19 @@ function render() {
       shop.characters.map((x, i) => '<option value="' + i + '"' + (i === state.char ? " selected" : "") + ">" + esc(x.name) + "</option>").join("") +
       "</select></label>" : "";
   const crafter = title.indexOf(c.name) === 0 ? "" : "Kept by <span>" + esc(c.name) + "</span>";
-  const guild = c.guild ? "Of &lt;" + esc(c.guild) + "&gt;" : "";
-  const byline = [crafter, guild].filter(Boolean).join(", ");
-  const cds = (c.cooldowns || []).slice().sort((a, b) => a.name.localeCompare(b.name));
-  const timers = cds.length ? '<ul class="timers" aria-label="Cooldowns">' + cds.map(x => {
-    const r = allRecipes(p).find(y => y.id === x.id);
-    return "<li>" + (r && r.icon ? '<img alt="" src="' + ICON(r.icon, "medium") + '">' : "") + "<span>" + esc(x.name.replace(/^Transmute: /, "")) + '</span><span class="when' +
-      (x.ready <= now() ? " ready" : "") + '" data-ready="' + Number(x.ready) + '">' + esc(untilText(x.ready)) + "</span></li>";
-  }).join("") + "</ul>" : "";
+  const guild = c.guild ? "&lt;" + esc(c.guild) + "&gt;" : "";
+  const byline = [crafter, guild].filter(Boolean).join(" ");
   const skill = p && p.skill ? Math.min(100, Math.round(100 * p.skill / (p.max || p.skill))) : 0;
   const tabs = c.professions.map((x, i) =>
     '<button class="tab" role="tab" data-prof="' + i + '" aria-selected="' + (x === p) + '">' + icon(x.icon, "s", 1) +
     '<span class="t">' + esc(x.name) + "<small>" + (x.skill ? Number(x.skill) + (x.max ? " / " + Number(x.max) : "") : "") + "</small></span></button>").join("");
 
   app.innerHTML =
-    '<header class="signpost"><div class="bracket"></div>' +
-      '<div class="board"><h1>' + esc(title) + "</h1>" +
-        (byline || charPick ? '<p class="crafter">' + byline + charPick + "</p>" : "") + "</div>" +
-      (c.rule ? '<p class="plaque">' + esc(c.rule) + "</p>" : "") +
-      (c.note ? '<p class="note">' + esc(c.note) + "</p>" : "") + timers +
+    '<header class="signpost">' + SIGN_SVG +
+      '<div class="lettering"><h1>' + esc(title) + "</h1>" + (byline || charPick ? '<p class="guild">' + byline + charPick + "</p>" : "") + "</div>" +
     "</header>" +
+    (c.rule ? '<p class="plaque">' + esc(c.rule) + "</p>" : "") +
+    (c.note ? '<p class="note">' + esc(c.note) + "</p>" : "") +
     '<main class="cabinet" id="cabinet">' +
       '<div class="titlebar">' + (p ? icon(p.icon, "s", 1) : "") + "<h2>" + esc(p ? p.name : "Recipes") + "</h2>" +
         (p && p.skill ? '<div class="skill" title="Skill"><div class="bar"><div class="fill" style="width:' + skill + '%"></div><div class="val">' +
@@ -471,6 +595,8 @@ function render() {
       (c.professions.length > 1 ? '<nav class="tabs" role="tablist" aria-label="Professions">' + tabs + "</nav>" : "") +
     "</main>" +
     '<footer class="foot"><span>Updated ' + esc(agoText(c.updated || now())) + "</span><span>Made with Shingle, for World of Warcraft: Forever</span></footer>";
+  buildSign();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSign); else fitSign();
   drawList();
   drawDetail();
   wire();
@@ -498,9 +624,6 @@ function drawList() {
 
 function rowHtml(r) {
   let side = "";
-  if (r.cooldownReady) side += r.cooldownReady > now()
-    ? '<span class="chip cd" data-ready="' + Number(r.cooldownReady) + '" data-short>' + esc(untilText(r.cooldownReady).replace("Ready in ", "")) + "</span>"
-    : '<span class="chip ready">Ready</span>';
   if (r.price) side += '<span class="chip price">' + (coins(r.price) || esc(r.price)) + "</span>";
   return '<li><button class="row" data-id="' + Number(r.id) + '" aria-current="' + (r.id === state.recipe) + '">' +
     icon(r.icon, "s", r.quality, ' data-tip="r:' + Number(r.id) + '"') +
@@ -540,9 +663,6 @@ function drawDetail() {
   const priceHtml = r.price
     ? '<div class="cost">' + (coins(r.price) || esc(r.price)) + "<small>" + (r.matsIncluded ? "Materials included" : "Plus your materials") + "</small></div>"
     : '<div class="house"><span class="seal" aria-hidden="true">S</span><span>' + esc(c.rule || "Ask the crafter for a price.") + "</span></div>";
-  const timer = r.cooldownReady
-    ? '<div class="timer' + (r.cooldownReady <= now() ? " ready" : "") + '"><span data-ready="' + Number(r.cooldownReady) + '">' + esc(untilText(r.cooldownReady)) +
-      "</span><small>This recipe has a cooldown</small></div>" : "";
   const link = lb ? lb + (r.item ? "item=" + Number(r.item) : "spell=" + Number(r.id)) : null;
   box.innerHTML =
     '<button class="back" id="back">‹ Back to the shelves</button>' +
@@ -554,7 +674,7 @@ function drawDetail() {
       '<div class="rule-ink" aria-hidden="true"></div>' +
       (effects ? '<div class="effect">' + effects + "</div>" : "") +
       (mats ? '<div class="lsec"><h4>Ingredients</h4><ul class="ingredients">' + mats + "</ul></div>" : "") +
-      '<div class="lsec"><h4>Price</h4><div class="terms">' + priceHtml + timer + "</div></div>" +
+      '<div class="lsec"><h4>Price</h4><div class="terms">' + priceHtml + "</div></div>" +
       (link ? '<p class="more"><a href="' + esc(link) + '" target="_blank" rel="noopener">Read more on Wowhead</a></p>' : "") +
     "</article>";
   document.getElementById("back").onclick = () => document.getElementById("cabinet").classList.remove("open");
@@ -638,14 +758,6 @@ if (matchMedia("(hover: hover)").matches) {
   document.addEventListener("scroll", () => { tip.hidden = true; }, true);
 }
 
-setInterval(() => {
-  document.querySelectorAll("[data-ready]").forEach(el => {
-    const ready = Number(el.dataset.ready);
-    const text = untilText(ready);
-    el.textContent = el.hasAttribute("data-short") ? (ready > now() ? text.replace("Ready in ", "") : "Ready") : text;
-    el.classList.toggle("ready", ready <= now());
-  });
-}, 20000);
 setInterval(() => { if (document.visibilityState === "visible") load(); }, 300000);
 
 load();

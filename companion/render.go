@@ -333,21 +333,6 @@ func headerCard(c *Char, o RenderOpts) Embed {
 	if len(profs) > 0 {
 		e.Fields = append(e.Fields, EmbedField{Name: "Professions", Value: truncate(strings.Join(profs, "\n"), 1024), Inline: true})
 	}
-	var cds []string
-	for _, cd := range c.CooldownList() {
-		if cd.Ready <= o.Now {
-			cds = append(cds, "✅ "+md(shortCd(cd.Name))+" · **ready**")
-		} else {
-			cds = append(cds, fmt.Sprintf("⏳ %s · <t:%d:R>", md(shortCd(cd.Name)), cd.Ready))
-		}
-	}
-	if len(cds) > 0 {
-		name := "Cooldowns"
-		if allTransmutes(c) {
-			name = "Transmutes"
-		}
-		e.Fields = append(e.Fields, EmbedField{Name: name, Value: truncate(strings.Join(cds, "\n"), 1024), Inline: true})
-	}
 	return e
 }
 
@@ -426,13 +411,6 @@ func recipeEntry(c *Char, l listed, db *DB, o RenderOpts) string {
 	var bits []string
 	if eff := ShortEffect(l.fx, r.Item == 0); eff != "" {
 		bits = append(bits, md(eff))
-	}
-	if cd := c.Cds[r.ID]; cd != nil {
-		if cd.Ready > o.Now {
-			bits = append(bits, fmt.Sprintf("⏳ <t:%d:R>", cd.Ready))
-		} else {
-			bits = append(bits, "✅ ready")
-		}
 	}
 	line := name
 	if len(bits) > 0 {
