@@ -1,0 +1,7 @@
+package-as: Shingle
+
+ignore:
+  - companion
+  - tests
+  - docs
+  - .pkgmeta

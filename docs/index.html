@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shingle shop</title>
+<meta name="description" content="A crafter's shop from World of Warcraft: Forever: every recipe, what it does, the materials it takes and the price.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --walnut: #2a1d17;
+  --walnut-deep: #20160f;
+  --panel: #36271f;
+  --panel-raised: #412f25;
+  --line: #5a4434;
+  --parchment: #eadcc2;
+  --muted: #a8977d;
+  --brass: #c9a05a;
+  --brass-bright: #e3c07c;
+  --brass-dark: #8a6a35;
+  --verdigris: #6fae9c;
+  --ember: #d98b4a;
+  --q0: #9d9d9d; --q1: #f4efe4; --q2: #3fd65a; --q3: #4aa3ff; --q4: #b779f2; --q5: #ff9a2e;
+  --serif: "IM Fell English", "Iowan Old Style", Georgia, serif;
+  --sans: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --radius-plate: 3px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background:
+    repeating-linear-gradient(92deg, rgba(255,255,255,.012) 0 2px, transparent 2px 9px),
+    radial-gradient(120% 80% at 50% 0%, #34241b 0%, var(--walnut) 55%, var(--walnut-deep) 100%);
+  background-attachment: fixed;
+  color: var(--parchment);
+  font: 16px/1.45 var(--sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--brass-bright); }
+a:hover { color: #f3d79c; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--brass-bright); outline-offset: 2px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.shop { max-width: 1120px; margin: 0 auto; padding: 28px 24px 40px; min-height: 100%; display: flex; flex-direction: column; }
+
+/* ---- the sign over the door ---------------------------------------- */
+.sign { display: grid; grid-template-columns: 1fr auto; gap: 8px 32px; align-items: start; padding-bottom: 20px; }
+.sign h1 { font: 400 clamp(34px, 5vw, 52px)/1.05 var(--serif); margin: 0; letter-spacing: .005em; }
+.sign .who { color: var(--muted); margin: 6px 0 0; font-size: 15px; }
+.sign .who select {
+  background: var(--panel); color: var(--parchment); border: 1px solid var(--line); border-radius: 4px;
+  padding: 2px 6px; margin-left: 6px; font: inherit;
+}
+.rule {
+  margin: 14px 0 0; font: italic 400 19px/1.35 var(--serif); color: var(--brass-bright);
+  padding-left: 14px; border-left: 3px solid var(--brass-dark);
+}
+.note { margin: 6px 0 0 17px; color: var(--muted); font-size: 15px; max-width: 62ch; }
+.cooldowns { min-width: 220px; margin: 6px 0 0; font-size: 15px; }
+.cooldowns ul { margin: 0; padding: 0; list-style: none; }
+.cooldowns h2 { font: 400 17px var(--serif); color: var(--brass); margin: 0 0 4px; }
+.cooldowns li { display: flex; justify-content: space-between; gap: 18px; padding: 2px 0; }
+.cooldowns .when { color: var(--ember); }
+.cooldowns .when.ready { color: var(--verdigris); }
+
+/* ---- profession tabs ------------------------------------------------- */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 0; }
+.tab {
+  display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; cursor: pointer;
+  background: var(--panel); border: 1px solid var(--line); border-bottom: none; border-radius: 6px 6px 0 0;
+  color: var(--muted);
+}
+.tab img { width: 26px; height: 26px; border-radius: 3px; }
+.tab .skill { display: block; font-size: 12px; color: var(--muted); line-height: 1; }
+.tab .name { display: block; line-height: 1.1; }
+.tab[aria-selected="true"] { background: var(--panel-raised); color: var(--parchment); box-shadow: inset 0 2px 0 var(--brass); }
+.gathering { margin-left: auto; align-self: center; color: var(--muted); font-size: 14px; }
+
+/* ---- the window ------------------------------------------------------ */
+.window {
+  display: grid; grid-template-columns: minmax(300px, 400px) 1fr; height: clamp(560px, calc(100vh - 250px), 980px);
+  background: var(--panel-raised); border: 1px solid var(--line); border-radius: 0 8px 8px 8px;
+  box-shadow: 0 18px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);
+  overflow: hidden;
+}
+.list { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
+.tools { padding: 12px; display: grid; gap: 8px; border-bottom: 1px solid var(--line); }
+.search {
+  width: 100%; padding: 8px 10px; border-radius: 5px; border: 1px solid var(--line);
+  background: var(--walnut-deep); color: var(--parchment); font: inherit;
+}
+.search::placeholder { color: #7d6d58; }
+.filters { display: flex; gap: 14px; font-size: 14px; color: var(--muted); }
+.filters label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.filters input { accent-color: var(--brass); }
+.recipes { overflow-y: auto; flex: 1; padding: 6px 0 18px; }
+
+/* drawers: the category plates are the cabinet's brass label holders */
+.drawer { margin: 10px 10px 2px; }
+.plate {
+  width: 100%; display: flex; align-items: center; gap: 10px; cursor: pointer; text-align: left;
+  padding: 5px 12px; border-radius: var(--radius-plate);
+  background: linear-gradient(180deg, #d9b673 0%, #b8904c 48%, #9c7639 100%);
+  border: 1px solid #6f5226; color: #2b1d0f;
+  box-shadow: inset 0 1px 0 rgba(255,240,200,.55), inset 0 -1px 0 rgba(0,0,0,.25), 0 1px 2px rgba(0,0,0,.4);
+  font: 400 17px/1.2 var(--serif);
+}
+.plate::before, .plate::after {
+  content: ""; width: 5px; height: 5px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle at 35% 35%, #f6e2b0, #6b4f22);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.25);
+}
+.plate .label { flex: 1; }
+.plate .count { font: 500 13px var(--sans); color: #4a3517; }
+.plate[aria-expanded="false"] { filter: saturate(.75) brightness(.86); }
+.drawer ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.drawer[data-closed] ul { display: none; }
+
+.row {
+  width: 100%; display: grid; grid-template-columns: 28px 26px 1fr auto; align-items: center; gap: 8px;
+  padding: 5px 10px 5px 8px; border: 0; background: none; cursor: pointer; text-align: left;
+  border-radius: 4px; border-left: 3px solid transparent;
+}
+.row:hover { background: rgba(255,255,255,.04); }
+.row[aria-current="true"] { background: rgba(201,160,90,.14); border-left-color: var(--brass); }
+.row .lvl { color: var(--muted); font-size: 13px; text-align: right; }
+.row img { width: 26px; height: 26px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.5); }
+.row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .star { color: var(--brass-bright); margin-left: 4px; }
+.row .lock { margin-left: 4px; font-size: 12px; opacity: .8; }
+.row .side { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+.chip { padding: 0 7px; border-radius: 10px; background: rgba(201,160,90,.18); color: var(--brass-bright); white-space: nowrap; }
+.chip.cd { background: rgba(217,139,74,.16); color: var(--ember); }
+.chip.ready { background: rgba(111,174,156,.16); color: var(--verdigris); }
+.q0 { color: var(--q0); } .q1 { color: var(--q1); } .q2 { color: var(--q2); } .q3 { color: var(--q3); } .q4 { color: var(--q4); } .q5 { color: var(--q5); }
+.empty { padding: 28px 18px; color: var(--muted); }
+
+/* ---- the schematic ------------------------------------------------------ */
+.detail { padding: 28px 32px 32px; overflow-y: auto; min-height: 0; }
+.detail .back { display: none; }
+.head { display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: center; }
+.head img { width: 64px; height: 64px; border-radius: 6px; box-shadow: 0 0 0 2px var(--brass-dark), 0 6px 14px rgba(0,0,0,.4); }
+.head h2 { font: 400 30px/1.15 var(--serif); margin: 0; }
+.head .req { color: var(--muted); font-size: 15px; margin-top: 2px; }
+.head .star { color: var(--brass-bright); margin-left: 10px; }
+.effects { margin: 20px 0 0; max-width: 62ch; }
+.effects p { margin: 0 0 4px; }
+.effects .use { color: var(--verdigris); }
+.effects .flavor { color: var(--brass); font-style: italic; }
+.effects .req { color: var(--muted); }
+.section { margin-top: 26px; }
+.section h3 { font: 400 19px var(--serif); color: var(--brass); margin: 0 0 10px; }
+.mats { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mat {
+  display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center;
+  padding: 6px 10px 6px 6px; background: var(--walnut-deep); border: 1px solid var(--line); border-radius: 6px;
+}
+.mat .slot { position: relative; width: 40px; height: 40px; }
+.mat img { width: 40px; height: 40px; border-radius: 4px; }
+.mat .qty { position: absolute; right: -2px; bottom: -4px; font-weight: 700; font-size: 14px; color: #fff;
+  text-shadow: 0 0 2px #000, 0 0 3px #000, 1px 1px 0 #000; }
+.mat .mn { line-height: 1.2; }
+.mat a { text-decoration: none; }
+.mat a:hover { text-decoration: underline; }
+.terms { display: flex; flex-wrap: wrap; gap: 28px; }
+.price { font: 400 34px/1 var(--serif); color: var(--brass-bright); }
+.price small { display: block; font: 15px var(--sans); color: var(--muted); margin-top: 6px; }
+.house { font: italic 19px/1.35 var(--serif); color: var(--parchment); max-width: 36ch; }
+.timer { font: 400 26px/1 var(--serif); color: var(--ember); }
+.timer.ready { color: var(--verdigris); }
+.order { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.btn {
+  padding: 9px 16px; border-radius: 6px; cursor: pointer; border: 1px solid #6f5226;
+  background: linear-gradient(180deg, #d9b673, #a98243); color: #2b1d0f; font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255,240,200,.5), 0 2px 4px rgba(0,0,0,.35);
+}
+.btn:active { transform: translateY(1px); }
+.hint { color: var(--muted); font-size: 14px; }
+.welcome { max-width: 52ch; padding-top: 30px; color: var(--muted); }
+.welcome h2 { font: 400 28px var(--serif); color: var(--parchment); margin: 0 0 10px; }
+
+.foot { margin-top: 16px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  background: var(--panel-raised); border: 1px solid var(--brass-dark); padding: 10px 16px; border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.5); transition: opacity .2s, transform .2s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.status { max-width: 60ch; margin: 12vh auto; text-align: left; }
+.status h1 { font: 400 40px var(--serif); margin: 0 0 12px; }
+.status p { color: var(--muted); font-size: 17px; }
+
+@media (max-width: 760px) {
+  .shop { padding: 18px 12px 28px; }
+  .sign { grid-template-columns: 1fr; }
+  .window { grid-template-columns: 1fr; border-radius: 0 8px 8px 8px; position: relative; height: 78vh; }
+  .list { border-right: 0; }
+  .detail {
+    position: absolute; inset: 0; background: var(--panel-raised); padding: 18px 18px 28px;
+    transform: translateX(100%); transition: transform .22s ease; visibility: hidden;
+  }
+  .window.open .detail { transform: none; visibility: visible; }
+  .detail .back { display: inline-block; margin-bottom: 14px; background: none; border: 0; color: var(--brass-bright); cursor: pointer; padding: 4px 0; font-size: 16px; }
+  .gathering { margin-left: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="app" class="shop" aria-live="polite">
+  <div class="status"><h1>Opening the shop…</h1></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+// Shingle shop: draws a crafter's shop from the data the Shingle companion
+// app publishes (shingle.json in a GitHub gist). Open with ?shop=<gist id>,
+// or ?data=<url of a shingle.json> for testing.
+
+// Shop data comes from whoever shared the link, so anything put in a URL or
+// attribute is checked first: icon names are plain words, links are https.
+const ICON = (name, size) => "https://wow.zamimg.com/images/wow/icons/" + (size || "large") + "/" +
+  (/^[a-z0-9_-]+$/i.test(name || "") ? name.toLowerCase() : "inv_misc_questionmark") + ".jpg";
+function linkBase() {
+  const b = state.shop && state.shop.linkBase;
+  return typeof b === "string" && /^https:\/\/[^\s"'<>]+$/.test(b) ? b.replace(/\/?$/, "/") : null;
+}
+const CLASS_COLORS = { WARRIOR: "#C69B6D", PALADIN: "#F48CBA", HUNTER: "#AAD372", ROGUE: "#FFF468", PRIEST: "#FFFFFF",
+  SHAMAN: "#2f8be0", MAGE: "#3FC7EB", WARLOCK: "#9a9bf2", DRUID: "#FF7C0A" };
+
+const state = { shop: null, char: 0, prof: 0, recipe: null, query: "", featuredOnly: false, closed: {}, loadedAt: 0 };
+const app = document.getElementById("app");
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function now() { return Math.floor(Date.now() / 1000); }
+function untilText(ready) {
+  let s = ready - now();
+  if (s <= 0) return "Ready";
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.ceil((s % 3600) / 60);
+  if (d > 0) return "Ready in " + d + "d " + h + "h";
+  if (h > 0) return "Ready in " + h + "h " + (m === 60 ? 0 : m) + "m";
+  return "Ready in " + Math.max(1, m) + "m";
+}
+function agoText(t) {
+  const s = now() - t;
+  if (s < 90) return "just now";
+  if (s < 3600) return Math.round(s / 60) + " minutes ago";
+  if (s < 86400 * 2) return Math.round(s / 3600) + " hours ago";
+  return Math.round(s / 86400) + " days ago";
+}
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+function q(quality) { return "q" + (quality >= 0 && quality <= 5 ? quality : 1); }
+
+// ---- loading --------------------------------------------------------------
+async function load() {
+  const params = new URLSearchParams(location.search);
+  const gist = params.get("shop");
+  const dataUrl = params.get("data");
+  if (!gist && !dataUrl) return showStatus("This is a Shingle shop page",
+    "Open the link a crafter shared with you. It ends in <b>?shop=</b> followed by a code.");
+  try {
+    let data;
+    if (dataUrl) {
+      const r = await fetch(dataUrl, { cache: "no-store" });
+      if (!r.ok) throw new Error("the data file answered " + r.status);
+      data = await r.json();
+    } else {
+      const r = await fetch("https://api.github.com/gists/" + encodeURIComponent(gist), { headers: { Accept: "application/vnd.github+json" } });
+      if (r.status === 404) return showStatus("This shop isn't open", "GitHub has no shop under that link. Check the link with the crafter who shared it.");
+      if (r.status === 403 || r.status === 429) return showStatus("Too many visits for a moment",
+        "GitHub limits how often one connection can load shops. Try again in a few minutes.");
+      if (!r.ok) throw new Error("GitHub answered " + r.status);
+      const g = await r.json();
+      const f = g.files && g.files["shingle.json"];
+      if (!f) return showStatus("This shop isn't open", "That link is a GitHub gist, but not a Shingle shop.");
+      data = f.truncated ? await (await fetch(f.raw_url)).json() : JSON.parse(f.content);
+    }
+    if (!data || !Array.isArray(data.characters) || data.characters.length === 0)
+      return showStatus("The shop is empty", "The crafter hasn't published any recipes yet.");
+    const text = JSON.stringify(data);
+    if (text === state.text) return; // nothing new since the last look
+    state.text = text;
+    const first = !state.shop;
+    state.shop = data;
+    state.loadedAt = now();
+    if (first) restoreFromHash();
+    render();
+  } catch (err) {
+    if (!state.shop) showStatus("The shop didn't load", "Couldn't reach the shop's data (" + esc(err.message) + "). Check your connection and reload the page.");
+  }
+}
+function showStatus(title, body) {
+  app.innerHTML = '<div class="status"><h1>' + esc(title) + "</h1><p>" + body + "</p></div>";
+  document.title = title;
+}
+
+// ---- state in the address (#Alchemy/17635), so a recipe can be shared ------
+function restoreFromHash() {
+  const m = decodeURIComponent(location.hash.slice(1)).split("/");
+  const chars = state.shop.characters;
+  if (m[2]) { const ci = chars.findIndex(c => c.name === m[2]); if (ci >= 0) state.char = ci; }
+  const c = chars[state.char];
+  if (m[0]) { const pi = c.professions.findIndex(p => p.name === m[0]); if (pi >= 0) state.prof = pi; }
+  if (m[1]) state.recipe = Number(m[1]) || null;
+}
+function saveHash() {
+  const c = currentChar(), p = currentProf();
+  const parts = [p ? p.name : "", state.recipe || ""];
+  if (state.shop.characters.length > 1) parts.push(c.name);
+  history.replaceState(null, "", "#" + parts.map(encodeURIComponent).join("/"));
+}
+
+function currentChar() { return state.shop.characters[state.char] || state.shop.characters[0]; }
+function currentProf() { const c = currentChar(); return c.professions[state.prof] || c.professions[0]; }
+function item(id) { return (state.shop.items || {})[id] || { name: "Item " + id, quality: 1 }; }
+
+function matches(r) {
+  if (state.featuredOnly && !r.featured) return false;
+  const words = state.query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const hay = [r.name, r.short || "", (r.effect || []).join(" "), (r.reagents || []).map(x => item(x.item).name).join(" ")]
+    .join(" ").toLowerCase();
+  return words.every(w => hay.includes(w));
+}
+
+// ---- drawing ----------------------------------------------------------------
+function render() {
+  const shop = state.shop, c = currentChar(), p = currentProf();
+  document.title = c.name + "'s shop";
+  const color = CLASS_COLORS[c.classFile] || "var(--parchment)";
+  const who = [c.level ? "Level " + c.level : "", c.race, c.class].filter(Boolean).join(" ");
+  const charPick = shop.characters.length > 1
+    ? '<label><span class="visually-hidden">Crafter</span><select id="charPick">' +
+      shop.characters.map((x, i) => '<option value="' + i + '"' + (i === state.char ? " selected" : "") + ">" + esc(x.name) + "</option>").join("") +
+      "</select></label>"
+    : "";
+
+  const cds = (c.cooldowns || []).slice().sort((a, b) => a.name.localeCompare(b.name));
+  const cdTitle = cds.length && cds.every(x => /^Transmute/.test(x.name)) ? "Transmutes" : "Cooldowns";
+  const cdHtml = cds.length ? '<div class="cooldowns"><h2>' + cdTitle + "</h2><ul>" +
+    cds.map(x => '<li><span>' + esc(x.name.replace(/^Transmute: /, "")) + '</span><span class="when' + (x.ready <= now() ? " ready" : "") +
+      '" data-ready="' + Number(x.ready) + '">' + esc(untilText(x.ready)) + "</span></li>").join("") + "</ul></div>" : "<div></div>";
+
+  const tabs = c.professions.map((x, i) =>
+    '<button class="tab" role="tab" data-prof="' + i + '" aria-selected="' + (x === p) + '">' +
+    '<img alt="" src="' + ICON(x.icon, "medium") + '"><span><span class="name">' + esc(x.name) + '</span><span class="skill">' +
+    (x.skill ? x.skill + (x.max ? " / " + x.max : "") : "") + "</span></span></button>").join("");
+  const gathering = (c.gathering || []).length
+    ? '<span class="gathering">Also gathers: ' + c.gathering.map(g => esc(g.name) + " " + g.skill).join(", ") + "</span>" : "";
+
+  app.innerHTML =
+    '<header class="sign">' +
+      "<div>" +
+        '<h1 style="color:' + color + '">' + esc(c.name) + "</h1>" +
+        '<p class="who">' + esc(who) + (c.guild ? " of &lt;" + esc(c.guild) + "&gt;" : "") + charPick + "</p>" +
+        (c.rule ? '<p class="rule">' + esc(c.rule) + "</p>" : "") +
+        (c.note ? '<p class="note">' + esc(c.note) + "</p>" : "") +
+      "</div>" + cdHtml +
+    "</header>" +
+    '<nav class="tabs" role="tablist" aria-label="Professions">' + tabs + gathering + "</nav>" +
+    '<main class="window" id="window">' +
+      '<section class="list" aria-label="Recipes">' +
+        '<div class="tools">' +
+          '<label class="visually-hidden" for="search">Search recipes</label>' +
+          '<input id="search" class="search" type="search" placeholder="Search recipes, effects or materials" value="' + esc(state.query) + '" autocomplete="off">' +
+          '<div class="filters"><label><input type="checkbox" id="featured"' + (state.featuredOnly ? " checked" : "") + "> Featured only</label></div>" +
+        "</div>" +
+        '<div class="recipes" id="recipes"></div>' +
+      "</section>" +
+      '<section class="detail" id="detail" aria-label="Recipe"></section>' +
+    "</main>" +
+    '<footer class="foot"><span>Updated ' + esc(agoText(c.updated || shop.updated || now())) + "</span>" +
+      '<span>Made with Shingle, a crafting sign for World of Warcraft: Forever</span></footer>';
+
+  drawList();
+  drawDetail();
+  wire();
+}
+
+function drawList() {
+  const p = currentProf(), box = document.getElementById("recipes");
+  if (!p || !p.categories || !p.categories.length) {
+    box.innerHTML = '<p class="empty">No recipes listed for ' + esc(p ? p.name : "this profession") + " yet. They appear once the crafter opens it in game.</p>";
+    return;
+  }
+  let html = "", shown = 0;
+  for (const cat of p.categories) {
+    const rs = cat.recipes.filter(matches);
+    if (!rs.length) continue;
+    shown += rs.length;
+    const key = p.name + "/" + cat.name;
+    const closed = state.closed[key] && !state.query;
+    html += '<div class="drawer"' + (closed ? " data-closed" : "") + '>' +
+      '<button class="plate" data-cat="' + esc(key) + '" aria-expanded="' + !closed + '"><span class="label">' + esc(cat.name) +
+      '</span><span class="count">' + rs.length + "</span></button><ul>" +
+      rs.map(rowHtml).join("") + "</ul></div>";
+  }
+  box.innerHTML = shown ? html : '<p class="empty">Nothing matches “' + esc(state.query) + '”. Try a shorter word, or clear the search.</p>';
+}
+
+function rowHtml(r) {
+  let side = "";
+  if (r.cooldownReady) side += r.cooldownReady > now() ? '<span class="chip cd" data-ready="' + Number(r.cooldownReady) + '" data-short>' + esc(untilText(r.cooldownReady).replace("Ready in ", "")) + "</span>"
+    : '<span class="chip ready">Ready</span>';
+  if (r.price) side += '<span class="chip">' + esc(r.price) + "</span>";
+  return '<li><button class="row" data-id="' + Number(r.id) + '" aria-current="' + (r.id === state.recipe) + '">' +
+    '<span class="lvl">' + (Number(r.level) || "") + "</span>" +
+    '<img alt="" loading="lazy" src="' + ICON(r.icon, "medium") + '">' +
+    '<span class="nm ' + q(r.quality) + '">' + esc(r.name) + (r.featured ? '<span class="star" title="Featured">★</span>' : "") + (r.guildOnly ? '<span class="lock" title="Guild only">🔒</span>' : "") + "</span>" +
+    '<span class="side">' + side + "</span></button></li>";
+}
+
+function findRecipe(id) {
+  for (const cat of currentProf().categories || []) for (const r of cat.recipes) if (r.id === id) return r;
+  return null;
+}
+
+function drawDetail() {
+  const box = document.getElementById("detail"), c = currentChar(), p = currentProf();
+  const r = state.recipe && findRecipe(state.recipe);
+  if (!r) {
+    const n = (p && p.categories || []).reduce((a, cat) => a + cat.recipes.length, 0);
+    box.innerHTML = '<div class="welcome"><h2>' + esc(p ? p.name : "Recipes") + "</h2><p>" + n +
+      " recipes in this cabinet. Pick one to see what it does, the materials it takes and what it costs.</p></div>";
+    return;
+  }
+  const effects = (r.effect || []).map(l => {
+    const m = /^(Use:|Equip:|Chance on hit:)\s*(.*)$/.exec(l);
+    if (m) return '<p class="use">' + esc(m[1]) + " " + esc(m[2]) + "</p>";
+    if (/^".*"$/.test(l)) return '<p class="flavor">' + esc(l) + "</p>";
+    if (/^Requires Level \d+$/.test(l)) return ""; // shown under the name
+    if (/^Requires /.test(l) || /^Classes:/.test(l)) return '<p class="req">' + esc(l) + "</p>";
+    return "<p>" + esc(l) + "</p>";
+  }).join("");
+  const mats = (r.reagents || []).map(x => {
+    const it = item(x.item);
+    const link = linkBase() ? linkBase() + "item=" + Number(x.item) : null;
+    const name = '<span class="' + q(it.quality) + '">' + esc(it.name) + "</span>";
+    return '<li class="mat"><span class="slot"><img alt="" loading="lazy" src="' + ICON(it.icon, "medium") + '"><span class="qty">' + Number(x.qty) +
+      '</span></span><span class="mn">' + (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">' + name + "</a>" : name) + "</span></li>";
+  }).join("");
+  const priceHtml = r.price
+    ? '<div><div class="price">' + esc(r.price) + "<small>" + (r.matsIncluded ? "Materials included" : "Plus your materials") + "</small></div></div>"
+    : '<div class="house">' + esc(c.rule || "Ask the crafter for a price.") + "</div>";
+  const timer = r.cooldownReady
+    ? '<div><div class="timer' + (r.cooldownReady <= now() ? " ready" : "") + '" data-ready="' + Number(r.cooldownReady) + '">' + esc(untilText(r.cooldownReady)) +
+      '</div><div class="hint" style="margin-top:6px">This recipe has a cooldown</div></div>' : "";
+  const link = linkBase() ? linkBase() + (r.item ? "item=" + Number(r.item) : "spell=" + Number(r.id)) : null;
+  const trigger = state.shop.trigger || "!craft";
+  box.innerHTML =
+    '<button class="back" id="back">‹ All recipes</button>' +
+    '<div class="head"><img alt="" src="' + ICON(r.icon, "large") + '"><div><h2 class="' + q(r.quality) + '">' + esc(r.name) + "</h2>" +
+      '<div class="req">' + (r.level ? "Requires level " + r.level : "No level requirement") + (r.featured ? '<span class="star" title="Featured"> ★ Featured</span>' : "") + "</div></div></div>" +
+    (effects ? '<div class="effects">' + effects + "</div>" : "") +
+    (mats ? '<div class="section"><h3>Materials</h3><ul class="mats">' + mats + "</ul></div>" : "") +
+    '<div class="section"><h3>Price</h3><div class="terms">' + priceHtml + timer + "</div></div>" +
+    '<div class="order"><button class="btn" id="copyOrder">Copy order message</button>' +
+      '<span class="hint">Whisper it to ' + esc(c.name) + " in game: " + esc(trigger) + " " + esc(r.name) + "</span>" +
+      (link ? '<a class="hint" href="' + esc(link) + '" target="_blank" rel="noopener">View on Wowhead</a>' : "") + "</div>";
+  document.getElementById("back").onclick = () => { document.getElementById("window").classList.remove("open"); };
+  document.getElementById("copyOrder").onclick = async () => {
+    const text = trigger + " " + r.name;
+    try { await navigator.clipboard.writeText(text); toast("Copied: whisper it to " + c.name + " in game"); }
+    catch { toast(text); }
+  };
+}
+
+function select(id, openSheet) {
+  state.recipe = id;
+  document.querySelectorAll(".row").forEach(b => b.setAttribute("aria-current", String(Number(b.dataset.id) === id)));
+  drawDetail();
+  saveHash();
+  if (openSheet) {
+    const w = document.getElementById("window");
+    w.classList.add("open");
+    if (matchMedia("(max-width: 760px)").matches) w.scrollIntoView({ block: "start" });
+    document.getElementById("detail").scrollTop = 0;
+  }
+}
+
+function wire() {
+  const pick = document.getElementById("charPick");
+  if (pick) pick.onchange = () => { state.char = Number(pick.value); state.prof = 0; state.recipe = null; render(); saveHash(); };
+  document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+    state.prof = Number(t.dataset.prof); state.recipe = null; render(); saveHash();
+  });
+  const search = document.getElementById("search");
+  search.oninput = () => { state.query = search.value; drawList(); };
+  document.getElementById("featured").onchange = e => { state.featuredOnly = e.target.checked; drawList(); };
+  const list = document.getElementById("recipes");
+  list.onclick = e => {
+    const plate = e.target.closest(".plate");
+    if (plate) { const k = plate.dataset.cat; state.closed[k] = !state.closed[k]; drawList(); return; }
+    const row = e.target.closest(".row");
+    if (row) select(Number(row.dataset.id), true);
+  };
+  // arrow keys move through the recipes like the game's list
+  list.onkeydown = e => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const rows = [...list.querySelectorAll(".row")];
+    const i = rows.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    const next = rows[Math.max(0, Math.min(rows.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))];
+    next.focus();
+    select(Number(next.dataset.id), false);
+  };
+}
+
+// live timers; and fetch fresh data every five minutes while open
+setInterval(() => {
+  document.querySelectorAll("[data-ready]").forEach(el => {
+    const ready = Number(el.dataset.ready);
+    const text = untilText(ready);
+    el.textContent = el.hasAttribute("data-short") ? (ready > now() ? text.replace("Ready in ", "") : "Ready") : text;
+    el.classList.toggle("ready", ready <= now());
+  });
+}, 20000);
+setInterval(() => { if (document.visibilityState === "visible") load(); }, 300000);
+
+load();
+</script>
+</body>
+</html>

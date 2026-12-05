@@ -1,0 +1,23 @@
+## Interface: 16001
+## Title: Shingle
+## Notes: Hang out your crafting sign: your recipes, prices and live transmute cooldowns for your guild, in game and on Discord.
+## Author: Shingle
+## Version: 1.4.0
+## Category: Professions
+## IconTexture: Interface\Icons\Trade_Alchemy
+## SavedVariables: ShingleDB
+## AddonCompartmentFunc: Shingle_OnCompartmentClick
+## AddonCompartmentFuncOnEnter: Shingle_OnCompartmentEnter
+## AddonCompartmentFuncOnLeave: Shingle_OnCompartmentLeave
+## X-License: MIT
+
+Util.lua
+Sign.lua
+Data.lua
+Items.lua
+Groups.lua
+Comm.lua
+Chat.lua
+Tooltip.lua
+UI.lua
+Core.lua
