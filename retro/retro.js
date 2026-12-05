@@ -9,9 +9,9 @@ const phone = () => matchMedia("(max-width: 680px)").matches;
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
-function icon(name, size) {
+function icon(name, size, eager) {
   const n = /^[a-z0-9_-]+$/.test(name || "") ? name : "inv_misc_questionmark";
-  return '<img src="' + ICON(n, size) + '" alt="" loading="lazy">';
+  return '<img src="' + ICON(n, size) + '" alt=""' + (eager ? "" : ' loading="lazy"') + ">";
 }
 function q(n) { return n >= 0 && n <= 5 ? n : 1; }
 function agoText(t) {
@@ -148,14 +148,14 @@ function drawCard() {
   const mats = (r.reagents || []).map(x => {
     const it = item(x.item);
     const name = '<span class="q' + q(it.quality) + '">' + esc(it.name) + "</span>";
-    return "<tr><td>" + icon(it.icon) + (lb ? '<a href="' + esc(lb + "item=" + Number(x.item)) + '" target="_blank" rel="noopener">' + name + "</a>" : name) +
+    return "<tr><td>" + icon(it.icon, "", true) + (lb ? '<a href="' + esc(lb + "item=" + Number(x.item)) + '" target="_blank" rel="noopener">' + name + "</a>" : name) +
       '</td><td class="x">&times;' + Number(x.qty) + "</td></tr>";
   }).join("");
   const sub = [r.level ? "Requires level " + Number(r.level) : "", r.cooldown ? cooldownText(r.cooldown) : ""].filter(Boolean).join(" &middot; ");
   const link = lb ? lb + (r.item ? "item=" + Number(r.item) : "spell=" + Number(r.id)) : "";
   side.innerHTML =
     '<button class="back" id="back">&larr; Back to the shelves</button>' +
-    '<div class="head">' + icon(r.icon, "large") + "<div><h3>" + esc(r.name) + "</h3>" + (sub ? '<p class="sub">' + sub + "</p>" : "") + "</div></div>" +
+    '<div class="head">' + icon(r.icon, "large", true) + "<div><h3>" + esc(r.name) + "</h3>" + (sub ? '<p class="sub">' + sub + "</p>" : "") + "</div></div>" +
     (fx ? '<div class="fx">' + fx + "</div>" : '<div class="fx"></div>') +
     (mats ? "<h4>Materials</h4><table class=\"mats\">" + mats + "</table>" : "") +
     (r.price ? '<p class="price"><b>' + esc(priceText(r.price)) + "</b><span>" + (r.matsIncluded ? "Materials included" : "Plus your materials") + "</span></p>" : "") +
