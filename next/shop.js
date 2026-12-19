@@ -69,6 +69,12 @@ async function load() {
       shop = JSON.parse(f.truncated ? await (await fetch(f.raw_url)).text() : f.content);
     }
     if (!shop.characters || !shop.characters.length) throw new Error("empty shop");
+    // a page can show just one crafter: window.SHINGLE_ONLY = "Name" (or ?only=Name); all of them if no match
+    const only = (params.get("only") || window.SHINGLE_ONLY || "").trim().toLowerCase();
+    if (only) {
+      const mine = shop.characters.filter(c => String(c.name || "").toLowerCase() === only);
+      if (mine.length) shop.characters = mine;
+    }
     state.shop = shop;
     fromHash();
     render();

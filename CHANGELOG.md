@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.5
+- A shop page can show just one crafter: set `window.SHINGLE_ONLY = "Name"` in the page (or add `?only=Name` to
+  the link). The apothecary page now shows only Shadow Cabinet's list; delete that line to show every character again.
+
 ## 2.1.4
 - Shop page type: IM Fell English (Caslon's ancestor, cut in the 1670s) for the title, recipe names and
   labels, with its small capitals for headings; EB Garamond for reading text. Proper curled apostrophes.
